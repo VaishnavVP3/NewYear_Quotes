@@ -2193,10 +2193,15 @@
           const isBlue = computed(() => quote.value?.type === 'blue')
           const isGreen = computed(() => quote.value?.type === 'green')
           const isViolet = computed(() => quote.value?.type === 'violet')
-          const isNewYear = computed(() => dateKey === '2027-01-01' || dateKey === '2026-12-30')
+          const isNewYear = computed(() =>
+            dateKey === '2027-01-01' ||
+            dateKey === '2026-12-30' ||
+            dateKey === '2026-12-31',
+          )
           const isMemoryReplayAvailable = computed(
             () =>
               dateKey === MEMORY_REPLAY_TEST_DATE ||
+              dateKey === '2026-12-31' ||
               (dateKey >= MEMORY_REPLAY_START_DATE && dateKey <= MEMORY_REPLAY_END_DATE),
           )
           const isSpecialDay = computed(
@@ -2949,8 +2954,9 @@
               if (!response.ok) throw new Error(`Quote data request failed with status ${response.status}.`)
               const entries = await response.json()
               if (!Array.isArray(entries)) throw new Error('Quote data must be a JSON array.')
-              quote.value = entries.find((entry) => entry.date === dateKey)
-              if (!quote.value) throw new Error(`Quote data is missing the entry for ${dateKey}.`)
+              const quoteDateKey = dateKey === '2026-12-31' ? '2026-12-30' : dateKey
+              quote.value = entries.find((entry) => entry.date === quoteDateKey)
+              if (!quote.value) throw new Error(`Quote data is missing the entry for ${quoteDateKey}.`)
               if (isSpecialDay.value && scratches.value.includes(dateKey)) {
                 const nextScratches = scratches.value.filter((date) => date !== dateKey)
                 if (saveStorage(SCRATCHED_KEY, nextScratches)) scratches.value = nextScratches
