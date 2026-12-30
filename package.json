@@ -1,0 +1,24 @@
+{
+  "name": "new-year-quotes",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "webpack serve --mode development --open --progress",
+    "build": "webpack --mode production --progress"
+  },
+  "dependencies": {
+    "@mdi/font": "^7.4.47",
+    "vue": "^3.5.13",
+    "vuetify": "3.7.3"
+  },
+  "devDependencies": {
+    "css-loader": "6.7.3",
+    "sass": "1.x",
+    "sass-loader": "13.2.x",
+    "style-loader": "3.x",
+    "webpack": "5.x",
+    "webpack-cli": "5.x",
+    "webpack-dev-server": "4.x"
+  }
+}

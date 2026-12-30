@@ -1,0 +1,2976 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff9f4" />
+    <meta name="description" content="A little note, saved just for you." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>A little note for you</title>
+    <style>
+      :root {
+        font-family: "Inter", sans-serif;
+        color: #482d31;
+        background: #fff9f4;
+        --app-card-background-image: none;
+        --app-card-background-opacity: 0.24;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-optical-sizing: auto;
+        font-weight: 400;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body,
+      #app,
+      .v-application,
+      .v-application__wrap {
+        min-width: 320px;
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        min-height: 100vh;
+      }
+
+      .v-application {
+        background: transparent !important;
+        font-family: "Inter", sans-serif;
+      }
+
+      .v-main {
+        min-height: 100vh;
+      }
+
+      .app-shell {
+        position: relative;
+        display: flex;
+        min-height: 100vh;
+        justify-content: center;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 50% 3%, rgba(255, 255, 255, 0.95), transparent 49%),
+          #fff9f4;
+      }
+
+      .app-frame {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        width: min(100%, 480px);
+        min-height: 100vh;
+        flex-direction: column;
+        padding: 31px 24px max(19px, env(safe-area-inset-bottom));
+      }
+
+      .ambient {
+        position: fixed;
+        z-index: 0;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #d7af80;
+        box-shadow: 0 0 14px 4px rgba(215, 175, 128, 0.25);
+        opacity: 0.45;
+        pointer-events: none;
+        animation: drift 8s ease-in-out infinite alternate;
+      }
+
+      .ambient-one { top: 17%; left: 8%; }
+      .ambient-two { top: 34%; right: 10%; width: 4px; height: 4px; animation-delay: -3s; }
+      .ambient-three { right: 20%; bottom: 17%; width: 5px; height: 5px; animation-delay: -5s; }
+
+      .topbar {
+        display: flex;
+        min-height: 50px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .topbar-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .memory-replay-button.v-btn {
+        min-width: 0;
+        height: 40px;
+        padding: 0 9px;
+        border: 1px solid #efdfd8;
+        background: rgba(255, 255, 255, 0.82);
+        color: #7a2e3a;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: #a18b83;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.17em;
+      }
+
+      .date-label {
+        margin: 0;
+        color: #563a3c;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .favorite-toggle.v-btn {
+        width: 43px;
+        height: 43px;
+        border: 1px solid #efdfd8;
+        background: rgba(255, 255, 255, 0.72);
+        color: #7a2e3a;
+      }
+
+      .favorite-toggle.is-favorite {
+        background: #f7e8e4;
+      }
+
+      .status-message {
+        margin-top: 16px;
+      }
+
+      .day-row {
+        display: flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 13px;
+      }
+
+      .day-pill.v-chip {
+        border: 1px solid #efdfd8;
+        background: rgba(255, 255, 255, 0.63);
+        color: #977d76;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.015em;
+      }
+
+      .golden-pill.v-chip {
+        border-color: #e8d59a;
+        background: #fff7db;
+        color: #987719;
+      }
+
+      .rose-pill.v-chip {
+        border-color: #f0c3ce;
+        background: #fff0f4;
+        color: #ad4966;
+      }
+
+      .blue-pill.v-chip {
+        border-color: #bfd9f0;
+        background: #eff7ff;
+        color: #426f9b;
+      }
+
+      .green-pill.v-chip {
+        border-color: #c4e3c9;
+        background: #eff9f0;
+        color: #4a8054;
+      }
+
+      .violet-pill.v-chip {
+        border-color: #d9c7e9;
+        background: #f7f1fc;
+        color: #795398;
+      }
+
+      .opened-label {
+        color: #b49b91;
+        font-size: 10px;
+      }
+
+      .undo-button.v-btn {
+        align-self: center;
+        margin: -10px 0 0;
+        color: #ad938a;
+        font-size: 11px;
+        text-transform: none;
+      }
+
+      .undo-button.v-btn:hover { color: #7a2e3a; }
+
+      .card-stage {
+        position: relative;
+        width: 100%;
+        height: min(59vh, 470px);
+        min-height: 340px;
+        margin: auto 0;
+        border-radius: 26px;
+        filter: drop-shadow(0 16px 27px rgba(109, 67, 55, 0.13));
+      }
+
+      .quote-card.v-card {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        overflow: hidden;
+        place-items: center;
+        border: 1px solid rgba(218, 188, 171, 0.72);
+        border-radius: 26px;
+        isolation: isolate;
+        background:
+          radial-gradient(ellipse at 50% 8%, #fffefb 0, transparent 70%),
+          linear-gradient(145deg, #fffdfa, #fcf1e9);
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+      }
+
+      .quote-card.v-card::before {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        background: var(--app-card-background-image) center / cover no-repeat;
+        content: "";
+        opacity: var(--app-card-background-opacity);
+        pointer-events: none;
+      }
+
+      .quote-card.quote-revealed {
+        animation: card-arrive 650ms cubic-bezier(0.2, 0.85, 0.3, 1.15) forwards;
+      }
+
+      .quote-card.rose-card {
+        background:
+          radial-gradient(ellipse at 50% 8%, #fffafd 0, transparent 70%),
+          linear-gradient(145deg, #fff8fa, #f8e3e9);
+      }
+
+      .quote-card.blue-card {
+        background:
+          radial-gradient(ellipse at 50% 8%, #ffffff 0, transparent 70%),
+          linear-gradient(145deg, #f8fcff, #e0efff);
+      }
+
+      .quote-card.green-card {
+        background:
+          radial-gradient(ellipse at 50% 8%, #ffffff 0, transparent 70%),
+          linear-gradient(145deg, #f8fff8, #e0f0e2);
+      }
+
+      .quote-card.violet-card {
+        background:
+          radial-gradient(ellipse at 50% 8%, #fffaff 0, transparent 70%),
+          linear-gradient(145deg, #fcf8ff, #eadff5);
+      }
+
+      .quote-card.new-year-card {
+        border-color: rgba(176, 132, 169, 0.82);
+        background:
+          radial-gradient(ellipse at 18% 0%, rgba(238, 199, 211, 0.88) 0, transparent 42%),
+          radial-gradient(ellipse at 94% 96%, rgba(186, 158, 211, 0.7) 0, transparent 44%),
+          linear-gradient(135deg, #f8e6eb, #eddce9 48%, #ddd2eb);
+      }
+
+      .new-year-card .quote-title { color: #a76e18; }
+      .new-year-card .quote-sparkle { color: #d3a82e; }
+      .new-year-card .category-tag { border-color: #d6ad47; color: #826318; }
+      .new-year-card .quote-inner blockquote { color: #603c52; }
+      .new-year-card .quote-footer { color: #805c68; }
+      .new-year-card .quote-heart { color: #b94e70; }
+
+      .quote-inner.v-card-text {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        width: 100%;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 31px 44px;
+        text-align: center;
+      }
+
+      .quote-sparkle {
+        margin-bottom: 17px;
+        color: #c29a70;
+        font-size: 18px;
+      }
+
+      .quote-title {
+        margin: 0 0 11px;
+        color: #7a2e3a;
+        font-family: "Playfair Display", serif;
+        font-size: 25px;
+        font-weight: 600;
+      }
+
+      .rose-card .quote-title,
+      .rose-card .quote-sparkle {
+        color: #b64f6a;
+      }
+
+      .blue-card .quote-title,
+      .blue-card .quote-sparkle {
+        color: #477fb5;
+      }
+
+      .green-card .quote-title,
+      .green-card .quote-sparkle {
+        color: #4f8562;
+      }
+
+      .violet-card .quote-title,
+      .violet-card .quote-sparkle {
+        color: #795398;
+      }
+
+      .category-tag.v-chip {
+        border-color: #ead8cb;
+        color: #9c766a;
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .quote-inner blockquote {
+        max-width: 340px;
+        margin: 21px 0;
+        color: #55383a;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(24px, 7vw, 33px);
+        font-weight: 500;
+        line-height: 1.38;
+      }
+
+      .quote-footer {
+        max-width: 250px;
+        margin: 0;
+        color: #aa8f85;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      .quote-heart {
+        position: absolute;
+        bottom: 20px;
+        color: #cda394;
+        font-size: 19px;
+      }
+
+      .foil-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 26px;
+        touch-action: none;
+        cursor: grab;
+        transition: opacity 600ms ease, filter 8s ease-in-out;
+        animation: foil-shimmer 8s ease-in-out infinite alternate;
+      }
+
+      .foil-canvas:active { cursor: grabbing; }
+      .foil-canvas.foil-clearing { opacity: 0; pointer-events: none; }
+      .foil-canvas.foil-hidden { display: none; }
+
+      .reveal-sparkles {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        overflow: hidden;
+        border-radius: 26px;
+        color: var(--sparkle-color, #c29a70);
+        pointer-events: none;
+      }
+
+      .reveal-sparkles span {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        font-size: 24px;
+        opacity: 0;
+        animation: sparkle-burst 950ms cubic-bezier(0.18, 0.67, 0.24, 1) both;
+      }
+
+      .reveal-sparkles span:nth-child(1) { --sparkle-x: -145px; --sparkle-y: -125px; }
+      .reveal-sparkles span:nth-child(2) { --sparkle-x: 145px; --sparkle-y: -110px; animation-delay: 70ms; }
+      .reveal-sparkles span:nth-child(3) { --sparkle-x: -125px; --sparkle-y: 115px; animation-delay: 120ms; }
+      .reveal-sparkles span:nth-child(4) { --sparkle-x: 135px; --sparkle-y: 125px; animation-delay: 40ms; }
+
+      .sparkles-golden { --sparkle-color: #b98d21; }
+      .sparkles-rose { --sparkle-color: #c85e7c; }
+      .sparkles-blue { --sparkle-color: #4f87bd; }
+      .sparkles-green { --sparkle-color: #4e9460; }
+      .sparkles-violet { --sparkle-color: #8a65ac; }
+
+      .new-year-celebration {
+        position: absolute;
+        z-index: 3;
+        inset: -18px 0;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      .new-year-firework {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--burst-color);
+        box-shadow:
+          0 -29px 0 -2px var(--burst-color),
+          20px -20px 0 -2px var(--burst-color),
+          29px 0 0 -2px var(--burst-color),
+          20px 20px 0 -2px var(--burst-color),
+          0 29px 0 -2px var(--burst-color),
+          -20px 20px 0 -2px var(--burst-color),
+          -29px 0 0 -2px var(--burst-color),
+          -20px -20px 0 -2px var(--burst-color);
+        opacity: 0;
+        animation: new-year-burst 1500ms ease-out var(--burst-delay) both;
+      }
+
+      .firework-one {
+        top: 16%;
+        left: 16%;
+        --burst-color: #d3a82e;
+        --burst-delay: 80ms;
+      }
+
+      .firework-two {
+        top: 22%;
+        right: 15%;
+        --burst-color: #9670b7;
+        --burst-delay: 430ms;
+      }
+
+      .firework-three {
+        right: 27%;
+        bottom: 20%;
+        --burst-color: #c85e7c;
+        --burst-delay: 760ms;
+      }
+
+      .new-year-confetti {
+        position: absolute;
+        top: -10px;
+        left: var(--confetti-x);
+        width: 7px;
+        height: 12px;
+        border-radius: 2px;
+        background: var(--confetti-color);
+        opacity: 0;
+        animation: new-year-confetti-fall 2300ms ease-in var(--confetti-delay) both;
+      }
+
+      .memory-film {
+        position: fixed;
+        z-index: 20;
+        inset: 0;
+        display: flex;
+        min-height: 100vh;
+        min-height: 100dvh;
+        justify-content: center;
+        overflow: hidden;
+        padding: max(22px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom));
+        background:
+          radial-gradient(ellipse at 16% 22%, rgba(67, 117, 255, 0.34), transparent 43%),
+          radial-gradient(ellipse at 83% 76%, rgba(157, 76, 222, 0.33), transparent 42%),
+          radial-gradient(ellipse at 51% 47%, rgba(80, 56, 156, 0.23), transparent 58%),
+          linear-gradient(135deg, #08132e, #17143f 48%, #24103d);
+        color: #fff8ed;
+        isolation: isolate;
+      }
+
+      .memory-film::after {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(7, 13, 35, 0.4), transparent 22%, transparent 68%, rgba(7, 8, 25, 0.72)),
+          radial-gradient(ellipse at center, transparent 30%, rgba(7, 9, 28, 0.42));
+        content: "";
+        pointer-events: none;
+      }
+
+      .memory-film-backdrop {
+        position: absolute;
+        z-index: -2;
+        inset: -5%;
+        background-image: var(--memory-photo, none);
+        background-position: center;
+        background-size: cover;
+        filter: blur(35px) saturate(0.92);
+        opacity: 0.28;
+        transform: scale(1.08);
+        transition: background-image 900ms ease;
+      }
+
+      .memory-film-content {
+        position: relative;
+        display: flex;
+        width: min(100%, 980px);
+        min-height: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        text-align: center;
+      }
+
+      .memory-film-heading {
+        flex: 0 0 auto;
+        padding-top: 8px;
+      }
+
+      .memory-film-kicker {
+        margin: 0;
+        color: #e8d1a2;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+      }
+
+      .memory-film-mark {
+        display: block;
+        margin-top: 8px;
+        color: #e4be6b;
+        font-size: 16px;
+      }
+
+      .memory-film-intro {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 28px 8px;
+        animation: memory-intro-arrive 1800ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+      }
+
+      .memory-film-year {
+        margin: 0 0 14px;
+        color: #e7c879;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(52px, 15vw, 104px);
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        line-height: 1;
+        text-shadow: 0 0 38px rgba(231, 200, 121, 0.2);
+      }
+
+      .memory-film-intro h1 {
+        max-width: 720px;
+        margin: 0;
+        color: #fff8ed;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(28px, 7vw, 52px);
+        font-weight: 500;
+        line-height: 1.16;
+      }
+
+      .memory-film-intro p:last-child {
+        max-width: 390px;
+        margin: 17px 0 0;
+        color: rgba(255, 248, 237, 0.72);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .memory-film-scene {
+        position: relative;
+        display: grid;
+        width: 100%;
+        min-height: 0;
+        flex: 1;
+        place-items: center;
+        padding: 16px 0;
+        perspective: 1450px;
+        perspective-origin: center 48%;
+        transform-style: preserve-3d;
+      }
+
+      .memory-film-scene::before {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: min(82vw, 840px);
+        height: min(53vh, 500px);
+        border: 1px solid rgba(231, 200, 121, 0.26);
+        border-radius: 50%;
+        box-shadow: 0 0 42px rgba(231, 200, 121, 0.08);
+        content: "";
+        pointer-events: none;
+        transform: translate(-50%, -50%) rotateX(68deg) rotateZ(-13deg);
+        animation: memory-orbit 16s linear infinite;
+      }
+
+      .memory-film-scene::after {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #f0d27e;
+        box-shadow: 0 0 18px 5px rgba(240, 210, 126, 0.38);
+        content: "";
+        pointer-events: none;
+        transform: translate(-50%, -50%) translate3d(31vw, -20vh, 80px);
+        animation: memory-orbit-light 5.2s ease-in-out infinite alternate;
+      }
+
+      .memory-film-romance {
+        position: absolute;
+        z-index: 1;
+        inset: 2% 0;
+        overflow: visible;
+        pointer-events: none;
+        transform-style: preserve-3d;
+      }
+
+      .memory-film-romance span {
+        position: absolute;
+        color: var(--heart-color, #f3bfd0);
+        font-family: "Playfair Display", serif;
+        font-size: var(--heart-size, 20px);
+        line-height: 1;
+        opacity: 0;
+        text-shadow: 0 0 18px rgba(246, 190, 210, 0.52);
+        animation: memory-heart-drift var(--heart-duration, 7s) ease-in-out var(--heart-delay, 0s) infinite;
+      }
+
+      .memory-film-romance span:nth-child(1) {
+        top: 24%;
+        left: 8%;
+        --heart-drift: 28px;
+        --heart-delay: -1s;
+        --heart-size: 19px;
+      }
+
+      .memory-film-romance span:nth-child(2) {
+        top: 67%;
+        left: 22%;
+        --heart-color: #e8c879;
+        --heart-drift: -18px;
+        --heart-delay: -4s;
+        --heart-size: 13px;
+        --heart-duration: 8s;
+      }
+
+      .memory-film-romance span:nth-child(3) {
+        top: 19%;
+        right: 11%;
+        --heart-color: #f0c4d2;
+        --heart-drift: -25px;
+        --heart-delay: -2.5s;
+        --heart-size: 23px;
+        --heart-duration: 8.5s;
+      }
+
+      .memory-film-romance span:nth-child(4) {
+        right: 24%;
+        bottom: 13%;
+        --heart-color: #e8c879;
+        --heart-drift: 21px;
+        --heart-delay: -5.5s;
+        --heart-size: 14px;
+        --heart-duration: 7.5s;
+      }
+
+      .memory-film-romance span:nth-child(5) {
+        top: 48%;
+        right: 5%;
+        --heart-drift: -14px;
+        --heart-delay: -3.4s;
+        --heart-size: 16px;
+        --heart-duration: 6.5s;
+      }
+
+      .memory-film-romance span:nth-child(6) {
+        top: 78%;
+        left: 10%;
+        color: #ffe4ed;
+        --heart-drift: 22px;
+        --heart-delay: -2.2s;
+        --heart-size: 17px;
+        --heart-duration: 7.8s;
+      }
+
+      .memory-film-romance span:nth-child(7) {
+        top: 45%;
+        left: 3%;
+        --heart-drift: -24px;
+        --heart-delay: -4.8s;
+        --heart-size: 12px;
+        --heart-duration: 6.8s;
+      }
+
+      .memory-film-romance span:nth-child(8) {
+        right: 8%;
+        bottom: 39%;
+        color: #f0c4d2;
+        --heart-drift: 19px;
+        --heart-delay: -1.7s;
+        --heart-size: 13px;
+        --heart-duration: 8.2s;
+      }
+
+      .memory-film-neighbor {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: 0;
+        width: min(26vw, 310px);
+        max-height: min(60vh, 560px);
+        padding: 7px 7px 24px;
+        border: 1px solid rgba(255, 246, 224, 0.55);
+        border-radius: 7px;
+        background: linear-gradient(145deg, #fff8f1, #e3c2b9 64%, #bd9664);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+        filter: saturate(0.76) brightness(0.74);
+        opacity: 0.78;
+        object-fit: cover;
+        transform-style: preserve-3d;
+        transition:
+          transform 1100ms cubic-bezier(0.18, 0.72, 0.2, 1),
+          opacity 900ms ease,
+          filter 900ms ease;
+      }
+
+      .memory-film-neighbor-prev {
+        transform: translate(-50%, -50%) translateX(-94%) translateZ(-235px) rotateY(48deg) rotateZ(-8deg) scale(0.76);
+        animation: memory-neighbor-left 5.8s ease-in-out infinite alternate;
+      }
+
+      .memory-film-neighbor-next {
+        transform: translate(-50%, -50%) translateX(94%) translateZ(-235px) rotateY(-48deg) rotateZ(8deg) scale(0.76);
+        animation: memory-neighbor-right 6.4s ease-in-out -1.3s infinite alternate;
+      }
+
+      .memory-film-card-flight {
+        position: relative;
+        z-index: 2;
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        will-change: transform, opacity;
+      }
+
+      .memory-film-photo-card {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        max-width: min(78vw, 660px);
+        padding: 10px 10px 34px;
+        border: 1px solid rgba(255, 251, 240, 0.88);
+        border-radius: 9px;
+        background: linear-gradient(145deg, #fffaf5, #f0d7d9 62%, #d2ad78);
+        box-shadow:
+          0 36px 95px rgba(0, 0, 0, 0.54),
+          0 0 0 1px rgba(231, 183, 193, 0.34),
+          0 9px 0 -3px #a9865e,
+          0 14px 0 -5px rgba(72, 49, 48, 0.85);
+        backface-visibility: hidden;
+        transform-style: preserve-3d;
+        animation: memory-frame-sway 3.2s ease-in-out infinite alternate;
+      }
+
+      .memory-film-photo-card::before {
+        position: absolute;
+        z-index: -1;
+        inset: 5px;
+        border: 1px solid rgba(243, 204, 207, 0.64);
+        border-radius: inherit;
+        background: linear-gradient(150deg, #c88d8b, #5c2c4b 70%);
+        box-shadow: 0 28px 54px rgba(0, 0, 0, 0.35);
+        content: "";
+        transform: translateZ(-24px) translateY(12px);
+      }
+
+      .memory-film-photo-card::after {
+        position: absolute;
+        z-index: 2;
+        inset: 8px 8px 31px;
+        border-radius: 4px;
+        background: linear-gradient(
+          112deg,
+          transparent 28%,
+          rgba(255, 255, 255, 0.02) 39%,
+          rgba(255, 255, 255, 0.32) 49%,
+          rgba(255, 255, 255, 0.04) 60%,
+          transparent 72%
+        );
+        content: "";
+        pointer-events: none;
+        transform: translateZ(28px) translateX(-150%);
+        animation: memory-photo-glint 2300ms cubic-bezier(0.2, 0.65, 0.25, 1) 250ms both;
+      }
+
+      .memory-photo-love-dust {
+        position: absolute;
+        z-index: 4;
+        inset: -18px;
+        pointer-events: none;
+        transform-style: preserve-3d;
+      }
+
+      .memory-photo-love-dust span {
+        position: absolute;
+        color: #ffe4ed;
+        font-family: "Playfair Display", serif;
+        line-height: 1;
+        opacity: 0;
+        text-shadow: 0 0 16px rgba(255, 190, 218, 0.78);
+        animation: memory-photo-love-sparkle 1550ms ease-out var(--sparkle-delay, 0ms) both;
+      }
+
+      .memory-photo-love-dust span:nth-child(1) {
+        top: 13%;
+        left: -2px;
+        font-size: 19px;
+        --sparkle-x: -10px;
+        --sparkle-y: -34px;
+      }
+
+      .memory-photo-love-dust span:nth-child(2) {
+        top: 40%;
+        right: -5px;
+        color: #f3d996;
+        font-size: 15px;
+        --sparkle-delay: 160ms;
+        --sparkle-x: 12px;
+        --sparkle-y: -42px;
+      }
+
+      .memory-photo-love-dust span:nth-child(3) {
+        bottom: 17%;
+        left: -5px;
+        font-size: 16px;
+        --sparkle-delay: 320ms;
+        --sparkle-x: -13px;
+        --sparkle-y: -28px;
+      }
+
+      .memory-photo-love-dust span:nth-child(4) {
+        right: 12%;
+        bottom: -3px;
+        color: #f3d996;
+        font-size: 13px;
+        --sparkle-delay: 100ms;
+        --sparkle-x: 8px;
+        --sparkle-y: -38px;
+      }
+
+      .memory-photo-love-dust span:nth-child(5) {
+        top: -5px;
+        right: 28%;
+        font-size: 14px;
+        --sparkle-delay: 240ms;
+        --sparkle-x: 14px;
+        --sparkle-y: -30px;
+      }
+
+      .memory-film-photo {
+        display: block;
+        max-width: min(76vw, 638px);
+        max-height: min(59vh, 610px);
+        border-radius: 4px;
+        object-fit: contain;
+        box-shadow: 0 9px 26px rgba(36, 24, 24, 0.22);
+        transform: translateZ(16px);
+        animation: memory-photo-breathe 4.4s ease-in-out infinite alternate;
+      }
+
+      .memory-film-photo-label {
+        position: absolute;
+        bottom: 10px;
+        color: #8e5362;
+        font-family: "Playfair Display", serif;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        transform: translateZ(18px);
+      }
+
+      .memory-shot-enter-active {
+        z-index: 3;
+      }
+
+      .memory-motion-left.memory-shot-enter-active {
+        animation: memory-card-from-left 1800ms cubic-bezier(0.16, 0.72, 0.22, 1) both;
+      }
+
+      .memory-motion-right.memory-shot-enter-active {
+        animation: memory-card-from-right 1800ms cubic-bezier(0.16, 0.72, 0.22, 1) both;
+      }
+
+      .memory-motion-flip.memory-shot-enter-active {
+        animation: memory-card-flip 1800ms cubic-bezier(0.16, 0.72, 0.22, 1) both;
+      }
+
+      .memory-motion-rise.memory-shot-enter-active {
+        animation: memory-card-rise 1800ms cubic-bezier(0.16, 0.72, 0.22, 1) both;
+      }
+
+      .memory-motion-roll.memory-shot-enter-active {
+        animation: memory-card-roll 1800ms cubic-bezier(0.16, 0.76, 0.18, 1) both;
+      }
+
+      .memory-motion-corkscrew.memory-shot-enter-active {
+        animation: memory-card-corkscrew 1800ms cubic-bezier(0.16, 0.76, 0.18, 1) both;
+      }
+
+      .memory-shot-leave-active {
+        position: absolute;
+        z-index: 1;
+        transition:
+          opacity 850ms ease,
+          transform 850ms cubic-bezier(0.2, 0.75, 0.25, 1);
+      }
+
+      .memory-shot-leave-to {
+        opacity: 0;
+        transform: translate3d(14vw, 2vh, -270px) rotateY(34deg) rotateX(8deg) scale(0.72);
+      }
+
+      .memory-mosaic-stage {
+        display: flex;
+        width: 100%;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(10px, 2vh, 18px);
+        padding: 5px 0 10px;
+      }
+
+      .memory-mosaic-heading {
+        flex: 0 0 auto;
+        animation: memory-mosaic-heading-in 950ms ease-out both;
+      }
+
+      .memory-mosaic-heading p {
+        margin: 0 0 5px;
+        color: #f0c6d1;
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .memory-mosaic-heading h2 {
+        margin: 0;
+        color: #fff5ec;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(22px, 5vw, 36px);
+        font-weight: 500;
+        line-height: 1.2;
+        text-shadow: 0 4px 24px rgba(0, 0, 0, 0.26);
+      }
+
+      .memory-mosaic-grid {
+        position: relative;
+        display: grid;
+        width: min(78vw, 340px);
+        max-height: min(64vh, 600px);
+        grid-template-columns: repeat(14, minmax(0, 1fr));
+        grid-template-rows: repeat(25, minmax(0, 1fr));
+        gap: 1.5px;
+        overflow: hidden;
+        padding: 6px;
+        border: 1px solid rgba(255, 232, 223, 0.76);
+        border-radius: 13px;
+        aspect-ratio: 9 / 16;
+        background: linear-gradient(145deg, #f6d9d8, #a9617c 48%, #5a2848);
+        box-shadow:
+          0 30px 85px rgba(0, 0, 0, 0.48),
+          0 0 48px rgba(226, 151, 174, 0.16),
+          inset 0 0 0 1px rgba(255, 250, 239, 0.35);
+        perspective: 1300px;
+        transform: perspective(1300px) rotateX(5deg) rotateY(-2deg);
+        transform-style: preserve-3d;
+        animation: memory-mosaic-panel-arrive 1300ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+      }
+
+      .memory-mosaic-grid::before {
+        position: absolute;
+        z-index: 3;
+        inset: -20% -45%;
+        border-radius: inherit;
+        background: linear-gradient(
+          112deg,
+          transparent 40%,
+          rgba(255, 236, 210, 0.08) 45%,
+          rgba(255, 255, 255, 0.64) 50%,
+          rgba(255, 212, 224, 0.16) 54%,
+          transparent 60%
+        );
+        content: "";
+        mix-blend-mode: screen;
+        pointer-events: none;
+        transform: translateX(-110%);
+        animation: memory-mosaic-shimmer 1900ms ease-in-out 3800ms both;
+      }
+
+      .memory-mosaic-tile {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        border: 1px solid rgba(255, 243, 231, 0.48);
+        border-radius: 2px;
+        background: var(--tile-tone, #48223b);
+        box-shadow: 0 1px 5px rgba(31, 11, 24, 0.32);
+        animation: memory-tile-assemble 1080ms cubic-bezier(0.16, 0.76, 0.2, 1) var(--tile-delay, 0ms) both;
+        backface-visibility: hidden;
+        transform-style: preserve-3d;
+      }
+
+      .memory-mosaic-tile > img {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        opacity: 0.88;
+        filter: saturate(0.76) contrast(1.06);
+        object-fit: cover;
+      }
+
+      .memory-mosaic-tint {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        background: var(--tile-tone, transparent);
+        mix-blend-mode: color;
+        opacity: 0.58;
+        pointer-events: none;
+      }
+
+      .memory-mosaic-loading {
+        display: grid;
+        width: min(78vw, 340px);
+        max-height: min(64vh, 600px);
+        place-items: center;
+        padding: 24px;
+        aspect-ratio: 9 / 16;
+        border: 1px solid rgba(255, 232, 223, 0.62);
+        border-radius: 13px;
+        color: #fff5ec;
+        background: linear-gradient(145deg, rgba(246, 217, 216, 0.2), rgba(90, 40, 72, 0.7));
+        font-family: "Playfair Display", serif;
+        font-size: clamp(17px, 4vw, 23px);
+        text-align: center;
+        box-shadow: 0 30px 85px rgba(0, 0, 0, 0.38);
+      }
+
+      .memory-mosaic-target {
+        position: absolute;
+        z-index: 2;
+        inset: 6px;
+        display: block;
+        width: calc(100% - 12px);
+        height: calc(100% - 12px);
+        border-radius: 8px;
+        opacity: 0;
+        object-fit: cover;
+        pointer-events: none;
+        animation:
+          memory-mosaic-target-reveal
+          var(--mosaic-target-duration)
+          ease-out
+          var(--mosaic-target-delay)
+          both;
+      }
+
+      .memory-mosaic-paused .memory-mosaic-tile,
+      .memory-mosaic-paused .memory-mosaic-target {
+        animation-play-state: paused;
+      }
+
+      .memory-film-footer {
+        width: min(100%, 620px);
+        flex: 0 0 auto;
+      }
+
+      .memory-film-caption {
+        margin: 0 0 15px;
+        color: #e2d9ff;
+        font-family: "Dancing Script", "Playfair Display", cursive;
+        font-size: clamp(20px, 5.2vw, 26px);
+        font-weight: 600;
+        letter-spacing: 0.015em;
+        text-align: center;
+        text-shadow:
+          0 0 18px rgba(159, 139, 255, 0.62),
+          0 2px 9px rgba(5, 7, 26, 0.64);
+      }
+
+      .memory-film-audio-message {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 0 0 8px;
+        color: rgba(255, 248, 237, 0.82);
+        font-size: 11px;
+        text-align: center;
+      }
+
+      .memory-film-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 13px;
+        padding-top: 12px;
+      }
+
+      .memory-film-pause.v-btn {
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(255, 248, 237, 0.28);
+        color: #fff8ed;
+      }
+
+      .memory-film-skip.v-btn {
+        color: #f0c6d1;
+        font-size: 11px;
+        text-transform: none;
+      }
+
+      .memory-film-enter-active,
+      .memory-film-leave-active {
+        transition: opacity 850ms ease;
+      }
+
+      .memory-film-enter-from,
+      .memory-film-leave-to {
+        opacity: 0;
+      }
+
+      @keyframes memory-intro-arrive {
+        0% { opacity: 0; transform: translateY(15px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes memory-photo-arrive {
+        0% { opacity: 0; transform: scale(0.965); }
+        30% { opacity: 1; }
+        100% { opacity: 1; transform: scale(1.035); }
+      }
+
+      @keyframes memory-frame-sway {
+        from { transform: translateZ(0) rotateY(-7deg) rotateX(4deg) rotateZ(-1.4deg) scale(0.985); }
+        to { transform: translateZ(24px) rotateY(7deg) rotateX(-4deg) rotateZ(1.4deg) scale(1.025); }
+      }
+
+      @keyframes memory-neighbor-left {
+        from { transform: translate(-50%, -50%) translateX(-94%) translateZ(-235px) rotateY(48deg) rotateZ(-8deg) scale(0.76); }
+        to { transform: translate(-50%, -50%) translateX(-103%) translateZ(-185px) rotateY(39deg) rotateZ(-5deg) scale(0.79); }
+      }
+
+      @keyframes memory-neighbor-right {
+        from { transform: translate(-50%, -50%) translateX(94%) translateZ(-235px) rotateY(-48deg) rotateZ(8deg) scale(0.76); }
+        to { transform: translate(-50%, -50%) translateX(103%) translateZ(-185px) rotateY(-39deg) rotateZ(5deg) scale(0.79); }
+      }
+
+      @keyframes memory-card-from-left {
+        0% {
+          opacity: 0;
+          transform: translate3d(-30vw, 7vh, -520px) rotateY(-58deg) rotateX(14deg) rotateZ(-9deg) scale(0.62);
+        }
+        35% { opacity: 1; }
+        72% {
+          transform: translate3d(1vw, -1vh, 55px) rotateY(7deg) rotateX(-2deg) rotateZ(1deg) scale(1.025);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotateY(-2deg) rotateX(1deg) rotateZ(-0.4deg) scale(1.015);
+        }
+      }
+
+      @keyframes memory-card-roll {
+        0% {
+          opacity: 0;
+          transform: translate3d(34vw, 16vh, -610px) rotateY(72deg) rotateX(-46deg) rotateZ(190deg) scale(0.46);
+        }
+        42% {
+          opacity: 1;
+          transform: translate3d(-8vw, -4vh, 118px) rotateY(-24deg) rotateX(13deg) rotateZ(-24deg) scale(1.08);
+        }
+        72% {
+          transform: translate3d(2vw, 1vh, 48px) rotateY(9deg) rotateX(-5deg) rotateZ(8deg) scale(1.025);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotateY(0) rotateX(0) rotateZ(0) scale(1.015);
+        }
+      }
+
+      @keyframes memory-card-corkscrew {
+        0% {
+          opacity: 0;
+          transform: translate3d(-34vw, -17vh, -640px) rotateY(-78deg) rotateX(48deg) rotateZ(-42deg) scale(0.42);
+        }
+        40% {
+          opacity: 1;
+          transform: translate3d(8vw, 5vh, 128px) rotateY(28deg) rotateX(-15deg) rotateZ(22deg) scale(1.1);
+        }
+        74% {
+          transform: translate3d(-2vw, -1vh, 52px) rotateY(-9deg) rotateX(6deg) rotateZ(-7deg) scale(1.025);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotateY(0) rotateX(0) rotateZ(0) scale(1.015);
+        }
+      }
+
+      @keyframes memory-card-from-right {
+        0% {
+          opacity: 0;
+          transform: translate3d(30vw, -6vh, -520px) rotateY(58deg) rotateX(-14deg) rotateZ(9deg) scale(0.62);
+        }
+        35% { opacity: 1; }
+        72% {
+          transform: translate3d(-1vw, 1vh, 55px) rotateY(-7deg) rotateX(2deg) rotateZ(-1deg) scale(1.025);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotateY(2deg) rotateX(-1deg) rotateZ(0.4deg) scale(1.015);
+        }
+      }
+
+      @keyframes memory-card-flip {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, -18vh, -500px) rotateY(-24deg) rotateX(68deg) rotateZ(8deg) scale(0.66);
+        }
+        38% { opacity: 1; }
+        74% {
+          transform: translate3d(0, 1vh, 48px) rotateY(4deg) rotateX(-7deg) rotateZ(-1deg) scale(1.025);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotateY(-1deg) rotateX(2deg) rotateZ(0.4deg) scale(1.015);
+        }
+      }
+
+      @keyframes memory-card-rise {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 22vh, -540px) rotateY(19deg) rotateX(-52deg) rotateZ(-7deg) scale(0.64);
+        }
+        38% { opacity: 1; }
+        74% {
+          transform: translate3d(0, -1vh, 48px) rotateY(-5deg) rotateX(7deg) rotateZ(1deg) scale(1.025);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotateY(1deg) rotateX(-2deg) rotateZ(-0.4deg) scale(1.015);
+        }
+      }
+
+      @keyframes memory-photo-breathe {
+        from { transform: translateZ(16px) scale(1); }
+        to { transform: translateZ(30px) scale(1.055); }
+      }
+
+      @keyframes memory-photo-glint {
+        0% { opacity: 0; transform: translateZ(28px) translateX(-150%); }
+        20% { opacity: 1; }
+        100% { opacity: 0; transform: translateZ(28px) translateX(150%); }
+      }
+
+      @keyframes memory-photo-love-sparkle {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 18px, 8px) rotate(-22deg) scale(0.35);
+        }
+        30% { opacity: 0.95; }
+        100% {
+          opacity: 0;
+          transform: translate3d(var(--sparkle-x), var(--sparkle-y), 66px) rotate(24deg) scale(1.18);
+        }
+      }
+
+      @keyframes memory-orbit {
+        to { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(347deg); }
+      }
+
+      @keyframes memory-orbit-light {
+        to { transform: translate(-50%, -50%) translate3d(-31vw, 20vh, 80px); }
+      }
+
+      @keyframes memory-heart-drift {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 18px, -35px) rotate(-18deg) scale(0.64);
+        }
+        22% { opacity: 0.78; }
+        82% { opacity: 0.68; }
+        100% {
+          opacity: 0;
+          transform: translate3d(var(--heart-drift, 18px), -75px, 75px) rotate(24deg) scale(1.16);
+        }
+      }
+
+      @keyframes memory-mosaic-heading-in {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes memory-mosaic-panel-arrive {
+        from { opacity: 0; transform: perspective(1300px) rotateX(18deg) rotateY(-9deg) translateY(20px) scale(0.92); }
+        to { opacity: 1; transform: perspective(1300px) rotateX(5deg) rotateY(-2deg) translateY(0) scale(1); }
+      }
+
+      @keyframes memory-mosaic-shimmer {
+        0% { opacity: 0; transform: translateX(-110%); }
+        18% { opacity: 0.9; }
+        100% { opacity: 0; transform: translateX(110%); }
+      }
+
+      @keyframes memory-tile-assemble {
+        0% {
+          opacity: 0;
+          filter: blur(5px) saturate(0.45) brightness(1.35);
+          transform: translate3d(var(--tile-x, 0), var(--tile-y, 0), 280px) rotateX(var(--tile-rotate-x, 0deg)) rotateY(var(--tile-rotate-y, 0deg)) rotateZ(var(--tile-rotate-z, 0deg)) scale(0.28);
+        }
+        68% {
+          opacity: 1;
+          filter: blur(0) saturate(1.22) brightness(1.2);
+          transform: translate3d(0, 0, 70px) rotateX(0) rotateY(0) rotateZ(7deg) scale(1.16);
+        }
+        100% {
+          opacity: 0.96;
+          filter: blur(0) saturate(0.92) brightness(1);
+          transform: translate3d(0, 0, 0) rotateX(0) rotateY(0) rotateZ(0) scale(1);
+        }
+      }
+
+      @keyframes memory-mosaic-target-reveal {
+        0% {
+          opacity: 0;
+          filter: blur(10px) saturate(1.3);
+          transform: scale(1.08);
+        }
+        100% {
+          opacity: 0.92;
+          filter: blur(0) saturate(1.08);
+          transform: scale(1);
+        }
+      }
+
+      @media (max-width: 600px) {
+        .memory-film {
+          padding-right: 12px;
+          padding-left: 12px;
+        }
+
+        .topbar-actions {
+          gap: 5px;
+        }
+
+        .memory-replay-button.v-btn {
+          padding: 0 7px;
+          font-size: 9px;
+        }
+
+        .memory-film-neighbor {
+          width: 25vw;
+          opacity: 0.52;
+        }
+
+        .memory-film-neighbor-prev {
+          transform: translate(-50%, -50%) translateX(-88%) translateZ(-170px) rotateY(42deg) rotateZ(-7deg) scale(0.72);
+        }
+
+        .memory-film-neighbor-next {
+          transform: translate(-50%, -50%) translateX(88%) translateZ(-170px) rotateY(-42deg) rotateZ(7deg) scale(0.72);
+        }
+
+        .memory-film-romance span:nth-child(2),
+        .memory-film-romance span:nth-child(4) {
+          display: none;
+        }
+
+        .memory-film-photo-card {
+          max-width: 80vw;
+          padding: 7px 7px 29px;
+        }
+
+        .memory-film-photo {
+          max-width: 76vw;
+          max-height: min(55vh, 520px);
+        }
+
+        .memory-film-photo-label {
+          bottom: 8px;
+          font-size: 8px;
+        }
+
+        .memory-mosaic-grid {
+          width: min(78vw, 340px);
+          max-height: min(64vh, 600px);
+          gap: 1px;
+          padding: 5px;
+          border-radius: 10px;
+        }
+      }
+
+      @keyframes new-year-burst {
+        0% { opacity: 0; transform: scale(0.1) rotate(0deg); }
+        18% { opacity: 1; }
+        100% { opacity: 0; transform: scale(1.35) rotate(28deg); }
+      }
+
+      @keyframes new-year-confetti-fall {
+        0% { opacity: 0; transform: translate3d(0, -16px, 0) rotate(0deg); }
+        12% { opacity: 1; }
+        100% {
+          opacity: 0;
+          transform: translate3d(var(--confetti-drift), 500px, 0) rotate(700deg);
+        }
+      }
+
+      .card-loading {
+        display: grid;
+        place-items: center;
+        border: 1px solid #efdfd8;
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .signature {
+        margin: 22px 0 20px;
+        color: #aa9188;
+        font-size: 10px;
+        text-align: center;
+      }
+
+      .signature span { color: #b97778; }
+
+      .tab-bar {
+        display: grid;
+        min-height: 66px;
+        grid-template-columns: 1fr 1fr;
+        padding: 6px;
+        border: 1px solid #f0e2db;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.7);
+        box-shadow: 0 8px 26px rgba(122, 76, 62, 0.06);
+      }
+
+      .tab-bar .v-btn {
+        position: relative;
+        min-width: 0;
+        height: 52px;
+        border-radius: 15px;
+        color: #a48d84;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: none;
+      }
+
+      .tab-bar .v-btn.tab-active {
+        background: #f8ece7;
+        color: #7a2e3a;
+      }
+
+      .favorite-count {
+        display: grid;
+        min-width: 17px;
+        height: 17px;
+        place-items: center;
+        border-radius: 99px;
+        background: #7a2e3a;
+        color: white;
+        font-size: 9px;
+      }
+
+      .favorites-view {
+        flex: 1;
+        padding: 43px 0 15px;
+      }
+
+      .favorites-heading {
+        margin-bottom: 27px;
+        text-align: center;
+      }
+
+      .heading-heart { color: #c99b8c; font-size: 27px; }
+
+      .favorites-heading h1 {
+        margin: 6px 0 5px;
+        color: #65373b;
+        font-family: "Playfair Display", serif;
+        font-size: 30px;
+        font-weight: 600;
+      }
+
+      .favorites-heading p {
+        margin: 0;
+        color: #a48d84;
+        font-size: 11px;
+      }
+
+      .empty-favorites {
+        display: flex;
+        min-height: 250px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 25px;
+        border: 1px dashed #e6d4ca;
+        border-radius: 23px;
+        background: rgba(255, 255, 255, 0.36);
+        text-align: center;
+      }
+
+      .empty-heart { color: #cfaaa0; font-size: 40px; }
+
+      .empty-favorites p {
+        margin: 14px 0 7px;
+        color: #76565a;
+        font-family: "Playfair Display", serif;
+        font-size: 18px;
+      }
+
+      .empty-favorites > span:last-child {
+        color: #aa9188;
+        font-size: 10px;
+      }
+
+      .favorite-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .favorite-item.v-card {
+        border: 1px solid #ecddd5;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 7px 19px rgba(105, 66, 54, 0.045);
+      }
+
+      .favorite-item-content.v-card-text { padding: 18px 18px 15px; }
+
+      .favorite-item-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .favorite-remove.v-btn {
+        width: 34px;
+        height: 34px;
+        color: #a16b6b;
+      }
+
+      .favorite-remove.v-btn:hover {
+        background: #fff0f2;
+        color: #7a2e3a;
+      }
+
+      .favorite-item h2 {
+        margin: 12px 0 2px;
+        color: #7a2e3a;
+        font-family: "Playfair Display", serif;
+        font-size: 18px;
+      }
+
+      .favorite-item p {
+        margin: 10px 0 13px;
+        color: #634749;
+        font-family: "Playfair Display", serif;
+        font-size: 17px;
+        line-height: 1.45;
+      }
+
+      .favorite-item time { color: #aa9188; font-size: 10px; }
+      .mini-gold { color: #bc941c; }
+
+      @keyframes drift {
+        to { transform: translate3d(8px, -15px, 0); opacity: 0.22; }
+      }
+
+      @keyframes card-arrive {
+        0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+        65% { opacity: 1; transform: translateY(-3px) scale(1.015); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @keyframes foil-shimmer {
+        to { filter: brightness(1.055); }
+      }
+
+      @keyframes sparkle-burst {
+        0% {
+          transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+          opacity: 0;
+        }
+        20% { opacity: 0.95; }
+        100% {
+          transform: translate(calc(-50% + var(--sparkle-x)), calc(-50% + var(--sparkle-y))) scale(1.2) rotate(95deg);
+          opacity: 0;
+        }
+      }
+
+      @media (min-width: 600px) {
+        .app-frame {
+          padding-top: 40px;
+          padding-bottom: max(25px, env(safe-area-inset-bottom));
+        }
+
+        .card-stage {
+          height: min(55vh, 480px);
+          min-height: 390px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <template id="app-template">
+      <v-app>
+        <audio ref="memoryAudio" :src="memoryAudioSource" preload="metadata" hidden></audio>
+        <v-main>
+          <main class="app-shell">
+            <div class="ambient ambient-one" aria-hidden="true"></div>
+            <div class="ambient ambient-two" aria-hidden="true"></div>
+            <div class="ambient ambient-three" aria-hidden="true"></div>
+
+            <section class="app-frame">
+              <header class="topbar">
+                <div>
+                  <p class="eyebrow">A LITTLE SOMETHING FOR YOU</p>
+                  <p class="date-label">{{ formattedDate }}</p>
+                </div>
+                <div class="topbar-actions">
+                  <v-btn
+                    v-if="quote && isMemoryReplayAvailable"
+                    class="memory-replay-button"
+                    aria-label="Memories of 2026"
+                    title="Memories of 2026"
+                    variant="tonal"
+                    @click="startMemoryFilm"
+                  >
+                    2026
+                  </v-btn>
+                  <v-btn
+                    v-if="quote"
+                    class="favorite-toggle"
+                    :class="{ 'is-favorite': isFavorite }"
+                    :aria-label="isFavorite ? 'Remove from favorites' : 'Save to favorites'"
+                    :aria-pressed="isFavorite"
+                    :icon="isFavorite ? 'mdi-heart' : 'mdi-heart-outline'"
+                    variant="tonal"
+                    @click="toggleFavorite"
+                  />
+                </div>
+              </header>
+
+              <v-alert v-if="message" class="status-message" type="warning" variant="tonal" density="compact">
+                {{ message }}
+              </v-alert>
+
+              <Transition name="memory-film">
+                <section
+                  v-if="isMemoryFilmActive"
+                  ref="memoryFilm"
+                  class="memory-film"
+                  :style="memoryPhotoStyle"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Our 2026 memories"
+                  tabindex="-1"
+                  @keydown.esc.prevent="finishMemoryFilm"
+                >
+                  <div class="memory-film-backdrop" aria-hidden="true"></div>
+                  <div class="memory-film-content">
+                    <header class="memory-film-heading">
+                      <p class="memory-film-kicker">A little look back at us</p>
+                      <span class="memory-film-mark" aria-hidden="true">✦</span>
+                    </header>
+
+                    <div v-if="isMemoryIntro" class="memory-film-intro">
+                      <p class="memory-film-year">2026</p>
+                      <h1>Our year in little moments</h1>
+                      <p>
+                        {{ memoryLoading
+                          ? 'Gathering all the moments we kept close…'
+                          : 'Every laugh, every little adventure — all of it brought us here.' }}
+                      </p>
+                    </div>
+                    <div v-else-if="isMemoryMosaic" class="memory-mosaic-stage">
+                      <div class="memory-mosaic-heading">
+                        <p>all our moments, held close</p>
+                        <h2>Every moment brought us here</h2>
+                      </div>
+                      <div v-if="memoryMosaicLoading" class="memory-mosaic-loading">
+                        Bringing all our little moments together…
+                      </div>
+                      <div
+                        v-else
+                        class="memory-mosaic-grid"
+                        :class="{ 'memory-mosaic-paused': isMemoryPaused }"
+                        :style="memoryMosaicStyle"
+                        role="img"
+                        aria-label="A portrait photo mosaic assembling into our featured memory from 2026"
+                      >
+                        <div
+                          v-for="tile in memoryMosaicTiles"
+                          :key="tile.index"
+                          class="memory-mosaic-tile"
+                          aria-hidden="true"
+                          :style="{
+                            '--tile-delay': tile.delay + 'ms',
+                            '--tile-x': tile.scatterX + 'px',
+                            '--tile-y': tile.scatterY + 'px',
+                            '--tile-rotate-x': tile.rotateX + 'deg',
+                            '--tile-rotate-y': tile.rotateY + 'deg',
+                            '--tile-rotate-z': tile.rotateZ + 'deg',
+                            '--tile-tone': tile.tone,
+                          }"
+                        >
+                          <img :src="tile.photo" alt="" aria-hidden="true" decoding="async" />
+                          <span class="memory-mosaic-tint" aria-hidden="true"></span>
+                        </div>
+                        <img
+                          class="memory-mosaic-target"
+                          :src="featuredMemoryPhoto"
+                          alt=""
+                          aria-hidden="true"
+                          decoding="async"
+                        />
+                      </div>
+                    </div>
+                    <div v-else class="memory-film-scene">
+                      <div class="memory-film-romance" aria-hidden="true">
+                        <span>♡</span><span>✦</span><span>♡</span><span>✧</span><span>♡</span><span>♥</span><span>✦</span><span>♡</span>
+                      </div>
+                      <img
+                        v-if="previousMemoryPhoto"
+                        class="memory-film-neighbor memory-film-neighbor-prev"
+                        :src="previousMemoryPhoto"
+                        alt=""
+                        aria-hidden="true"
+                        decoding="async"
+                      />
+                      <img
+                        v-if="nextMemoryPhoto"
+                        class="memory-film-neighbor memory-film-neighbor-next"
+                        :src="nextMemoryPhoto"
+                        alt=""
+                        aria-hidden="true"
+                        decoding="async"
+                      />
+                      <Transition name="memory-shot">
+                        <div
+                          v-if="currentMemoryPhoto"
+                          :key="currentMemoryPhoto"
+                          class="memory-film-card-flight"
+                          :class="memoryMotionClass"
+                        >
+                          <div class="memory-film-photo-card">
+                            <img
+                              class="memory-film-photo"
+                              :src="currentMemoryPhoto"
+                              alt="A memory from our 2026 photo album"
+                              decoding="async"
+                            />
+                            <div class="memory-photo-love-dust" aria-hidden="true">
+                              <span>♡</span><span>✧</span><span>♡</span><span>✦</span><span>✧</span>
+                            </div>
+                            <span class="memory-film-photo-label">Our story · 2026</span>
+                          </div>
+                        </div>
+                      </Transition>
+                    </div>
+
+                    <footer class="memory-film-footer">
+                      <p class="memory-film-caption">“In every moment, I choose you. 💙💜”</p>
+                      <div v-if="memoryAudioMessage" class="memory-film-audio-message" role="status">
+                        <span>{{ memoryAudioMessage }}</span>
+                        <v-btn
+                          v-if="memoryAudioNeedsGesture"
+                          :disabled="isMemoryPaused"
+                          size="x-small"
+                          variant="tonal"
+                          @click="retryMemoryAudio"
+                        >
+                          Play music
+                        </v-btn>
+                      </div>
+                      <div class="memory-film-controls">
+                        <v-btn
+                          class="memory-film-pause"
+                          :disabled="memoryLoading || memoryMosaicLoading"
+                          :icon="isMemoryPaused ? 'mdi-play' : 'mdi-pause'"
+                          :aria-label="isMemoryPaused ? 'Resume memories' : 'Pause memories'"
+                          variant="text"
+                          @click="toggleMemoryPlayback"
+                        ></v-btn>
+                        <v-btn
+                          class="memory-film-skip"
+                          variant="text"
+                          @click="finishMemoryFilm"
+                        >
+                          Skip to your note
+                        </v-btn>
+                      </div>
+                    </footer>
+                  </div>
+                </section>
+              </Transition>
+
+              <template v-if="activeTab === 'today'">
+                <div v-if="quote" class="day-row">
+                  <v-chip v-if="isGolden" class="day-pill golden-pill" size="small" variant="outlined">✦ Golden Day</v-chip>
+                  <v-chip v-else-if="isRose" class="day-pill rose-pill" size="small" variant="outlined">🌹 Valentine's Day</v-chip>
+                  <v-chip v-else-if="isBlue" class="day-pill blue-pill" size="small" variant="outlined">✦ Your Birthday</v-chip>
+                  <v-chip v-else-if="isViolet" class="day-pill violet-pill" size="small" variant="outlined">✦ My Birthday</v-chip>
+                  <v-chip v-else-if="isGreen" class="day-pill green-pill" size="small" variant="outlined">✦ New Year's Day</v-chip>
+                  <v-chip v-else-if="isNewYear" class="day-pill green-pill" size="small" variant="outlined">✦ New Year preview</v-chip>
+                  <v-chip v-else class="day-pill" size="small" variant="outlined">Day {{ dayOfYear }} of 365</v-chip>
+                  <span v-if="isRevealed" class="opened-label">A note, just for you</span>
+                </div>
+
+                <div v-if="quote" class="card-stage">
+                  <v-card
+                    class="quote-card"
+                    :class="{
+                      'quote-revealed': isRevealed,
+                      'new-year-card': isNewYear,
+                      'rose-card': isRose,
+                      'blue-card': isBlue,
+                      'green-card': isGreen,
+                      'violet-card': isViolet,
+                    }"
+                    elevation="0"
+                  >
+                    <v-card-text class="quote-inner">
+                      <span class="quote-sparkle" aria-hidden="true">✦</span>
+                      <p v-if="quote.title" class="quote-title">{{ quote.title }}</p>
+                      <v-chip class="category-tag" size="small" variant="outlined">
+                        {{ quote.category || 'A little reminder' }}
+                      </v-chip>
+                      <blockquote>{{ quote.text }}</blockquote>
+                      <p class="quote-footer">{{ quote.footer || 'Keep this close to your heart.' }}</p>
+                      <span class="quote-heart" aria-hidden="true">♡</span>
+                    </v-card-text>
+                  </v-card>
+                  <canvas
+                    ref="canvas"
+                    class="foil-canvas"
+                    :class="{ 'foil-clearing': isClearing, 'foil-hidden': isRevealed && !isClearing }"
+                    aria-label="Scratch the card to reveal your note"
+                    @pointerdown="scratchStart"
+                    @pointermove="scratchMove"
+                    @pointerup="scratchEnd"
+                    @pointercancel="scratchEnd"
+                    @lostpointercapture="scratchEnd"
+                  ></canvas>
+                  <div
+                    v-if="showRevealSparkles"
+                    class="reveal-sparkles"
+                    :class="{
+                      'sparkles-golden': isGolden,
+                      'sparkles-rose': isRose,
+                      'sparkles-blue': isBlue,
+                      'sparkles-green': isGreen,
+                      'sparkles-violet': isViolet,
+                    }"
+                    aria-hidden="true"
+                  >
+                    <span>✦</span><span>✦</span><span>✦</span><span>✦</span>
+                  </div>
+                  <div
+                    v-if="isNewYear && isRevealed"
+                    class="new-year-celebration"
+                    aria-hidden="true"
+                  >
+                    <span class="new-year-firework firework-one"></span>
+                    <span class="new-year-firework firework-two"></span>
+                    <span class="new-year-firework firework-three"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 5%; --confetti-drift: 24px; --confetti-color: #d3a82e; --confetti-delay: 0ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 13%; --confetti-drift: -18px; --confetti-color: #9670b7; --confetti-delay: 90ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 22%; --confetti-drift: 32px; --confetti-color: #c85e7c; --confetti-delay: 160ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 31%; --confetti-drift: -24px; --confetti-color: #d3a82e; --confetti-delay: 240ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 40%; --confetti-drift: 20px; --confetti-color: #9670b7; --confetti-delay: 70ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 49%; --confetti-drift: -30px; --confetti-color: #c85e7c; --confetti-delay: 190ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 58%; --confetti-drift: 26px; --confetti-color: #d3a82e; --confetti-delay: 280ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 67%; --confetti-drift: -20px; --confetti-color: #9670b7; --confetti-delay: 120ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 76%; --confetti-drift: 28px; --confetti-color: #c85e7c; --confetti-delay: 230ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 85%; --confetti-drift: -22px; --confetti-color: #d3a82e; --confetti-delay: 50ms;"></span>
+                    <span class="new-year-confetti" style="--confetti-x: 94%; --confetti-drift: 16px; --confetti-color: #9670b7; --confetti-delay: 170ms;"></span>
+                  </div>
+                </div>
+                <div v-else class="card-stage card-loading" aria-label="Loading your note">
+                  <v-progress-circular indeterminate color="primary" />
+                </div>
+                <v-btn
+                  v-if="quote && isRevealed"
+                  class="undo-button"
+                  prepend-icon="mdi-undo"
+                  variant="text"
+                  @click="undoReveal"
+                >
+                  Undo reveal
+                </v-btn>
+              </template>
+
+              <section v-else class="favorites-view">
+                <div class="favorites-heading">
+                  <span class="heading-heart">♡</span>
+                  <h1>Kept close</h1>
+                  <p>Your favorite little reminders.</p>
+                </div>
+                <div v-if="favorites.length" class="favorite-list">
+                  <v-card v-for="item in favorites" :key="item.date" class="favorite-item" elevation="0">
+                    <v-card-text class="favorite-item-content">
+                      <div class="favorite-item-top">
+                        <v-chip class="category-tag" size="small" variant="outlined">
+                          {{ item.category || 'A little reminder' }}
+                        </v-chip>
+                        <span v-if="item.type === 'golden'" class="mini-gold">✦</span>
+                        <v-btn
+                          class="favorite-remove"
+                          icon="mdi-delete-outline"
+                          size="small"
+                          variant="text"
+                          :aria-label="'Remove ' + formatFavoriteDate(item.date) + ' from favorites'"
+                          @click="removeFavorite(item.date)"
+                        />
+                      </div>
+                      <h2 v-if="item.title">{{ item.title }}</h2>
+                      <p>{{ item.text }}</p>
+                      <time>{{ formatFavoriteDate(item.date) }}</time>
+                    </v-card-text>
+                  </v-card>
+                </div>
+                <div v-else class="empty-favorites">
+                  <span class="empty-heart">♡</span>
+                  <p>Your saved notes will find a home here.</p>
+                  <span>Tap the little heart on a card to keep it.</span>
+                </div>
+              </section>
+
+              <p class="signature">Made with a little extra love <span>♥</span></p>
+
+              <nav class="tab-bar" aria-label="Main navigation">
+                <v-btn
+                  :class="{ 'tab-active': activeTab === 'today' }"
+                  :variant="activeTab === 'today' ? 'tonal' : 'text'"
+                  prepend-icon="mdi-home-heart"
+                  @click="activeTab = 'today'"
+                >
+                  Today
+                </v-btn>
+                <v-btn
+                  :class="{ 'tab-active': activeTab === 'favorites' }"
+                  :variant="activeTab === 'favorites' ? 'tonal' : 'text'"
+                  prepend-icon="mdi-heart-outline"
+                  @click="activeTab = 'favorites'"
+                >
+                  Favorites
+                  <span v-if="favorites.length" class="favorite-count">{{ favorites.length }}</span>
+                </v-btn>
+              </nav>
+            </section>
+          </main>
+        </v-main>
+      </v-app>
+    </template>
+
+    <script type="module">
+      import { computed, createApp, nextTick, onBeforeUnmount, onMounted, ref } from 'vue/dist/vue.esm-bundler.js'
+      import '@mdi/font/css/materialdesignicons.css'
+      import 'vuetify/styles'
+      import { createVuetify } from 'vuetify'
+      import {
+        VAlert,
+        VApp,
+        VBtn,
+        VCard,
+        VCardText,
+        VChip,
+        VIcon,
+        VMain,
+        VProgressCircular,
+      } from 'vuetify/components'
+
+      const SCRATCHED_KEY = 'new-year-2027-scratched'
+      const FAVORITES_KEY = 'new-year-2027-favorites'
+      const MEMORY_INTRO_DURATION = 3200
+      const MEMORY_FRAME_DURATION = 1800
+      const MEMORY_MOSAIC_TARGET_REVEAL_DELAY = 5400
+      const MEMORY_MOSAIC_TARGET_REVEAL_DURATION = 1500
+      const MEMORY_MOSAIC_HOLD_DURATION = 1800
+      const MEMORY_MOSAIC_DURATION =
+        MEMORY_MOSAIC_TARGET_REVEAL_DELAY +
+        MEMORY_MOSAIC_TARGET_REVEAL_DURATION +
+        MEMORY_MOSAIC_HOLD_DURATION
+      const MEMORY_AUDIO_FADE_DURATION = 2500
+      const MEMORY_REPLAY_TEST_DATE = '2026-12-30'
+      const MEMORY_REPLAY_START_DATE = '2027-01-02'
+      const MEMORY_REPLAY_END_DATE = '2027-12-31'
+      const MEMORY_MOSAIC_COLUMNS = 14
+      const MEMORY_MOSAIC_ROWS = 25
+      const MEMORY_AUDIO_SOURCE = `./${encodeURIComponent(
+        'vidssave.com Love Mashup ( Multilingual ) Binu Shiva 48KBPS.mp3',
+      )}`
+      const vuetify = createVuetify({
+        components: {
+          VAlert,
+          VApp,
+          VBtn,
+          VCard,
+          VCardText,
+          VChip,
+          VIcon,
+          VMain,
+          VProgressCircular,
+        },
+        icons: { defaultSet: 'mdi' },
+        theme: {
+          defaultTheme: 'newYear',
+          themes: {
+            newYear: {
+              dark: false,
+              colors: {
+                background: '#fff9f4',
+                surface: '#fffdfa',
+                primary: '#7a2e3a',
+                secondary: '#c29a70',
+              },
+            },
+          },
+        },
+      })
+
+      const template = document.getElementById('app-template').innerHTML
+
+      createApp({
+        template,
+        setup() {
+          const activeTab = ref('today')
+          const quote = ref(null)
+          const message = ref('')
+          const isFavorite = ref(false)
+          const isRevealed = ref(false)
+          const isClearing = ref(false)
+          const showRevealSparkles = ref(false)
+          const scratches = ref([])
+          const favorites = ref([])
+          const canvas = ref(null)
+          const memoryFilm = ref(null)
+          const memoryAudio = ref(null)
+          const memoryPhotos = ref([])
+          const memoryPhotoIndex = ref(-1)
+          const isMemoryFilmActive = ref(false)
+          const isMemoryIntro = ref(false)
+          const isMemoryMosaic = ref(false)
+          const isMemoryPaused = ref(false)
+          const memoryLoading = ref(false)
+          const memoryMosaicLoading = ref(false)
+          const memoryMosaicTiles = ref([])
+          const memoryAudioMessage = ref('')
+          const memoryAudioNeedsGesture = ref(false)
+          const isMemoryAudioFading = ref(false)
+          let resizeObserver
+          let sparkleTimer
+          let memoryTimer
+          let memoryTimerStartedAt = 0
+          let memoryRemaining = 0
+          let memoryRunId = 0
+          let memoryAudioContext
+          let memoryAudioGain
+          let memoryAudioSourceNode
+          let memoryAudioFadeFrame
+          let memoryAudioFadeStartedAt = 0
+          let drawing = false
+          let revealPending = false
+          let previousPoint = null
+
+          function todayInKolkata() {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+              timeZone: 'Asia/Kolkata',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            }).formatToParts(new Date())
+            const part = (type) => parts.find((item) => item.type === type)?.value
+            return `${part('year')}-${part('month')}-${part('day')}`
+          }
+
+          function validDate(value) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false
+            const date = new Date(`${value}T00:00:00Z`)
+            return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+          }
+
+          const todayKey = todayInKolkata()
+          const selectedDate = new URLSearchParams(window.location.search).get('date')
+          const dateKey = validDate(selectedDate) ? selectedDate : todayKey
+          const formattedDate = computed(() =>
+            new Intl.DateTimeFormat('en-IN', {
+              timeZone: 'Asia/Kolkata',
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            }).format(new Date(`${dateKey}T12:00:00+05:30`)),
+          )
+          const dayOfYear = computed(() => {
+            const date = new Date(`${dateKey}T00:00:00Z`)
+            return Math.floor((date - new Date(`${dateKey.slice(0, 4)}-01-01T00:00:00Z`)) / 86400000) + 1
+          })
+          const isGolden = computed(() => quote.value?.type === 'golden')
+          const isRose = computed(() => quote.value?.type === 'rose')
+          const isBlue = computed(() => quote.value?.type === 'blue')
+          const isGreen = computed(() => quote.value?.type === 'green')
+          const isViolet = computed(() => quote.value?.type === 'violet')
+          const isNewYear = computed(() => dateKey === '2027-01-01' || dateKey === '2026-12-30')
+          const isMemoryReplayAvailable = computed(
+            () =>
+              dateKey === MEMORY_REPLAY_TEST_DATE ||
+              (dateKey >= MEMORY_REPLAY_START_DATE && dateKey <= MEMORY_REPLAY_END_DATE),
+          )
+          const isSpecialDay = computed(
+            () => isNewYear.value || Boolean(quote.value && quote.value.type !== 'normal'),
+          )
+          const hasFavorite = computed(() => favorites.value.some((item) => item.date === dateKey))
+          const currentMemoryPhoto = computed(() =>
+            memoryPhotoIndex.value >= 0 ? memoryPhotos.value[memoryPhotoIndex.value] || '' : '',
+          )
+          const previousMemoryPhoto = computed(() =>
+            memoryPhotoIndex.value > 0 ? memoryPhotos.value[memoryPhotoIndex.value - 1] || '' : '',
+          )
+          const nextMemoryPhoto = computed(() =>
+            memoryPhotoIndex.value >= 0
+              ? memoryPhotos.value[memoryPhotoIndex.value + 1] || ''
+              : '',
+          )
+          const featuredMemoryPhoto = computed(() =>
+            memoryPhotos.value.find((photo) => photo.toLowerCase().endsWith('/img_5358.jpg')) || '',
+          )
+          const memoryMosaicStyle = computed(() => ({
+            '--mosaic-columns': MEMORY_MOSAIC_COLUMNS,
+            '--mosaic-rows': MEMORY_MOSAIC_ROWS,
+            '--mosaic-target-delay': `${MEMORY_MOSAIC_TARGET_REVEAL_DELAY}ms`,
+            '--mosaic-target-duration': `${MEMORY_MOSAIC_TARGET_REVEAL_DURATION}ms`,
+          }))
+          const memoryMotionClass = computed(() => {
+            const motions = [
+              'memory-motion-left',
+              'memory-motion-right',
+              'memory-motion-flip',
+              'memory-motion-rise',
+              'memory-motion-roll',
+              'memory-motion-corkscrew',
+            ]
+            return motions[Math.max(memoryPhotoIndex.value, 0) % motions.length]
+          })
+          const memoryPhotoStyle = computed(() => ({
+            '--memory-photo': currentMemoryPhoto.value ? `url("${currentMemoryPhoto.value}")` : 'none',
+          }))
+          function readStorage(key, fallback) {
+            try {
+              const stored = localStorage.getItem(key)
+              return stored ? JSON.parse(stored) : fallback
+            } catch (error) {
+              console.error(`Unable to read ${key} from localStorage.`, error)
+              message.value = 'Saved progress could not be loaded in this browser.'
+              return fallback
+            }
+          }
+
+          function saveStorage(key, value) {
+            try {
+              localStorage.setItem(key, JSON.stringify(value))
+              return true
+            } catch (error) {
+              console.error(`Unable to save ${key} to localStorage.`, error)
+              message.value = 'Your browser could not save this change.'
+              return false
+            }
+          }
+
+          function roundedRect(context, x, y, width, height, radius) {
+            context.beginPath()
+            context.roundRect(x, y, width, height, radius)
+          }
+
+          function drawFoil() {
+            const surface = canvas.value
+            if (!surface || isRevealed.value) return
+            const bounds = surface.getBoundingClientRect()
+            if (!bounds.width || !bounds.height) return
+
+            const ratio = Math.min(window.devicePixelRatio || 1, 2)
+            surface.width = Math.round(bounds.width * ratio)
+            surface.height = Math.round(bounds.height * ratio)
+            const context = surface.getContext('2d', { willReadFrequently: true })
+            context.setTransform(ratio, 0, 0, ratio, 0, 0)
+            context.globalCompositeOperation = 'source-over'
+
+            const gradient = context.createLinearGradient(0, 0, bounds.width, bounds.height)
+            if (isNewYear.value) {
+              gradient.addColorStop(0, '#9d6c8c')
+              gradient.addColorStop(0.24, '#c7839f')
+              gradient.addColorStop(0.5, '#d7b27c')
+              gradient.addColorStop(0.76, '#a27db5')
+              gradient.addColorStop(1, '#6d587f')
+            } else if (isGolden.value) {
+              gradient.addColorStop(0, '#f5e5a0')
+              gradient.addColorStop(0.28, '#d4af37')
+              gradient.addColorStop(0.5, '#f8edc2')
+              gradient.addColorStop(0.72, '#c69a22')
+              gradient.addColorStop(1, '#f3dfa0')
+            } else if (isRose.value) {
+              gradient.addColorStop(0, '#f9dbe3')
+              gradient.addColorStop(0.28, '#e99ab1')
+              gradient.addColorStop(0.5, '#fff0f4')
+              gradient.addColorStop(0.72, '#d97d99')
+              gradient.addColorStop(1, '#f6c6d3')
+            } else if (isBlue.value) {
+              gradient.addColorStop(0, '#d9ecff')
+              gradient.addColorStop(0.28, '#8fc0eb')
+              gradient.addColorStop(0.5, '#f2f8ff')
+              gradient.addColorStop(0.72, '#6fa6d7')
+              gradient.addColorStop(1, '#d7eaff')
+            } else if (isGreen.value) {
+              gradient.addColorStop(0, '#d9f0dc')
+              gradient.addColorStop(0.28, '#8bc994')
+              gradient.addColorStop(0.5, '#f1faf2')
+              gradient.addColorStop(0.72, '#62a873')
+              gradient.addColorStop(1, '#d3ebd7')
+            } else if (isViolet.value) {
+              gradient.addColorStop(0, '#eadcf6')
+              gradient.addColorStop(0.28, '#b995d4')
+              gradient.addColorStop(0.5, '#f8f2fd')
+              gradient.addColorStop(0.72, '#9872ba')
+              gradient.addColorStop(1, '#e6d5f3')
+            } else {
+              gradient.addColorStop(0, '#e6d9d4')
+              gradient.addColorStop(0.3, '#c8b7b2')
+              gradient.addColorStop(0.52, '#f1e7e1')
+              gradient.addColorStop(0.76, '#cdbbb5')
+              gradient.addColorStop(1, '#e9ddd7')
+            }
+            roundedRect(context, 0, 0, bounds.width, bounds.height, 26)
+            context.fillStyle = gradient
+            context.fill()
+
+            context.save()
+            roundedRect(context, 0, 0, bounds.width, bounds.height, 26)
+            context.clip()
+            const glow = context.createRadialGradient(
+              bounds.width * 0.2,
+              bounds.height * 0.1,
+              2,
+              bounds.width * 0.2,
+              bounds.height * 0.1,
+              bounds.width * 0.9,
+            )
+            glow.addColorStop(0, 'rgba(255,255,255,0.44)')
+            glow.addColorStop(1, 'rgba(255,255,255,0)')
+            context.fillStyle = glow
+            context.fillRect(0, 0, bounds.width, bounds.height)
+
+            const particleColor = isNewYear.value
+              ? 'rgba(255,255,255,0.7)'
+              : isGolden.value
+                ? 'rgba(255,250,220,0.52)'
+                : isRose.value
+                  ? 'rgba(255,245,248,0.58)'
+                  : isBlue.value
+                    ? 'rgba(238,247,255,0.58)'
+                    : isGreen.value
+                      ? 'rgba(242,255,243,0.58)'
+                      : isViolet.value
+                        ? 'rgba(250,243,255,0.58)'
+                        : 'rgba(255,255,255,0.48)'
+            for (let index = 0; index < 70; index += 1) {
+              const x = ((index * 83) % 997) / 997 * bounds.width
+              const y = ((index * 137) % 991) / 991 * bounds.height
+              context.beginPath()
+              context.arc(x, y, index % 4 === 0 ? 1.5 : 0.8, 0, Math.PI * 2)
+              context.fillStyle = particleColor
+              context.fill()
+            }
+
+            context.textAlign = 'center'
+            context.textBaseline = 'middle'
+            context.fillStyle = isNewYear.value ? '#fff7f2' : '#6f4a49'
+            context.font = '600 14px Inter, sans-serif'
+            context.fillText(
+              isNewYear.value
+                ? 'Happy New Year • Scratch to reveal ✨'
+                : isGolden.value
+                  ? '✦  Golden Day • Scratch gently  ✦'
+                  : isRose.value
+                    ? "A little love • Scratch gently 🌹"
+                    : isBlue.value
+                      ? 'Birthday wishes • Scratch gently ✨'
+                      : isGreen.value
+                        ? 'A fresh beginning • Scratch gently ✨'
+                        : isViolet.value
+                          ? 'A birthday wish • Scratch gently ✨'
+                          : "Scratch to reveal today's note ✨",
+              bounds.width / 2,
+              bounds.height / 2,
+              bounds.width - 44,
+            )
+            context.restore()
+            context.globalCompositeOperation = 'source-over'
+          }
+
+          function percentageScratched() {
+            const surface = canvas.value
+            const context = surface?.getContext('2d')
+            if (!surface || !context) return 0
+            const pixels = context.getImageData(0, 0, surface.width, surface.height).data
+            const stride = 16
+            let total = 0
+            let cleared = 0
+            for (let pixel = 3; pixel < pixels.length; pixel += stride * 4) {
+              total += 1
+              if (pixels[pixel] < 32) cleared += 1
+            }
+            return total ? cleared / total : 0
+          }
+
+          function revealCard() {
+            if (isRevealed.value) return
+            isRevealed.value = true
+            isClearing.value = true
+            showRevealSparkles.value = true
+            window.clearTimeout(sparkleTimer)
+            sparkleTimer = window.setTimeout(() => {
+              showRevealSparkles.value = false
+            }, 1200)
+            if (!isSpecialDay.value) {
+              scratches.value = [...new Set([...scratches.value, dateKey])]
+              saveStorage(SCRATCHED_KEY, scratches.value)
+            }
+            if (isNewYear.value) startMemoryFilm()
+          }
+
+          async function undoReveal() {
+            if (!isRevealed.value) return
+            const nextScratches = scratches.value.filter((date) => date !== dateKey)
+            if (!saveStorage(SCRATCHED_KEY, nextScratches)) return
+            finishMemoryFilm()
+            scratches.value = nextScratches
+            isClearing.value = false
+            isRevealed.value = false
+            showRevealSparkles.value = false
+            window.clearTimeout(sparkleTimer)
+            drawing = false
+            previousPoint = null
+            await nextTick()
+            drawFoil()
+          }
+
+          function pointFromEvent(event) {
+            const bounds = canvas.value.getBoundingClientRect()
+            return { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
+          }
+
+          function scratchStart(event) {
+            if (isRevealed.value) return
+            drawing = true
+            revealPending = false
+            previousPoint = pointFromEvent(event)
+            canvas.value.setPointerCapture(event.pointerId)
+            scratchMove(event)
+          }
+
+          function scratchMove(event) {
+            if (!drawing || isRevealed.value) return
+            const context = canvas.value.getContext('2d')
+            const point = pointFromEvent(event)
+            context.globalCompositeOperation = 'destination-out'
+            context.lineWidth = 54
+            context.lineCap = 'round'
+            context.lineJoin = 'round'
+            context.beginPath()
+            context.moveTo(previousPoint.x, previousPoint.y)
+            context.lineTo(point.x, point.y)
+            context.stroke()
+            previousPoint = point
+            if (!revealPending && percentageScratched() >= 0.6) revealPending = true
+          }
+
+          function scratchEnd() {
+            drawing = false
+            previousPoint = null
+            if (revealPending && !isRevealed.value) {
+              revealPending = false
+              revealCard()
+            }
+          }
+
+          function toggleFavorite() {
+            const nextFavorites = hasFavorite.value
+              ? favorites.value.filter((item) => item.date !== dateKey)
+              : [...favorites.value, { ...quote.value, date: dateKey }]
+            if (saveStorage(FAVORITES_KEY, nextFavorites)) {
+              favorites.value = nextFavorites
+              isFavorite.value = nextFavorites.some((item) => item.date === dateKey)
+            }
+          }
+
+          function removeFavorite(date) {
+            const nextFavorites = favorites.value.filter((item) => item.date !== date)
+            if (!saveStorage(FAVORITES_KEY, nextFavorites)) return
+            favorites.value = nextFavorites
+            if (date === dateKey) isFavorite.value = false
+          }
+
+          function formatFavoriteDate(date) {
+            return new Intl.DateTimeFormat('en-IN', {
+              timeZone: 'Asia/Kolkata',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            }).format(new Date(`${date}T12:00:00+05:30`))
+          }
+
+          async function loadAlbumImages() {
+            const response = await fetch('./album-images.json')
+            if (!response.ok) throw new Error(`Album image list request failed with status ${response.status}.`)
+            const images = await response.json()
+            if (!Array.isArray(images)) throw new Error('Album image list must be a JSON array.')
+            const photos = images.filter(
+              (image) => typeof image === 'string' && image.startsWith('./Album%20us/'),
+            )
+            if (!photos.length) throw new Error('No photos were found in the album image list.')
+            return photos.sort((left, right) => {
+              const leftDate = left.match(/20\d{6}/)?.[0] || ''
+              const rightDate = right.match(/20\d{6}/)?.[0] || ''
+              if (leftDate && rightDate && leftDate !== rightDate) return leftDate.localeCompare(rightDate)
+              if (leftDate && !rightDate) return -1
+              if (!leftDate && rightDate) return 1
+              return left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' })
+            })
+          }
+
+          function shuffleMemoryPhotos(photos) {
+            const shuffledPhotos = [...photos]
+            for (let index = shuffledPhotos.length - 1; index > 0; index -= 1) {
+              const randomIndex = Math.floor(Math.random() * (index + 1))
+              const photo = shuffledPhotos[index]
+              shuffledPhotos[index] = shuffledPhotos[randomIndex]
+              shuffledPhotos[randomIndex] = photo
+            }
+            return shuffledPhotos
+          }
+
+          function loadMosaicImage(source) {
+            return new Promise((resolve, reject) => {
+              const image = new Image()
+              image.onload = () => resolve(image)
+              image.onerror = () => reject(new Error(`Unable to load memory photo: ${source}`))
+              image.src = source
+              if (image.complete) {
+                if (image.naturalWidth > 0) resolve(image)
+                else reject(new Error(`Unable to load memory photo: ${source}`))
+              }
+            })
+          }
+
+          async function createMemoryMosaicTiles(photos, featuredPhoto) {
+            if (!featuredPhoto) throw new Error('The featured memory photo is unavailable.')
+
+            let featuredImage = await loadMosaicImage(featuredPhoto)
+            const colorCanvas = document.createElement('canvas')
+            colorCanvas.width = MEMORY_MOSAIC_COLUMNS
+            colorCanvas.height = MEMORY_MOSAIC_ROWS
+            const colorContext = colorCanvas.getContext('2d', { willReadFrequently: true })
+            if (!colorContext) throw new Error('The browser could not prepare the memory mosaic.')
+
+            const coverScale = Math.max(
+              MEMORY_MOSAIC_COLUMNS / featuredImage.naturalWidth,
+              MEMORY_MOSAIC_ROWS / featuredImage.naturalHeight,
+            )
+            const targetWidth = featuredImage.naturalWidth * coverScale
+            const targetHeight = featuredImage.naturalHeight * coverScale
+            colorContext.drawImage(
+              featuredImage,
+              (MEMORY_MOSAIC_COLUMNS - targetWidth) / 2,
+              (MEMORY_MOSAIC_ROWS - targetHeight) / 2,
+              targetWidth,
+              targetHeight,
+            )
+            const targetPixels = colorContext.getImageData(
+              0,
+              0,
+              MEMORY_MOSAIC_COLUMNS,
+              MEMORY_MOSAIC_ROWS,
+            ).data
+            featuredImage = null
+
+            const sourcePhotos = photos.filter((photo) => photo !== featuredPhoto)
+            if (!sourcePhotos.length) throw new Error('No album photos are available for the mosaic tiles.')
+            const thumbnailCount = Math.min(sourcePhotos.length, 8)
+            const thumbnailCanvas = document.createElement('canvas')
+            thumbnailCanvas.width = 48
+            thumbnailCanvas.height = 48
+            const thumbnailContext = thumbnailCanvas.getContext('2d')
+            if (!thumbnailContext) throw new Error('The browser could not prepare album photo tiles.')
+
+            const thumbnails = []
+            for (let index = 0; index < thumbnailCount; index += 1) {
+              const sourceIndex = thumbnailCount === 1
+                ? 0
+                : Math.round((index * (sourcePhotos.length - 1)) / (thumbnailCount - 1))
+              let image = await loadMosaicImage(sourcePhotos[sourceIndex])
+              const scale = Math.max(
+                thumbnailCanvas.width / image.naturalWidth,
+                thumbnailCanvas.height / image.naturalHeight,
+              )
+              const width = image.naturalWidth * scale
+              const height = image.naturalHeight * scale
+              thumbnailContext.clearRect(0, 0, thumbnailCanvas.width, thumbnailCanvas.height)
+              thumbnailContext.drawImage(
+                image,
+                (thumbnailCanvas.width - width) / 2,
+                (thumbnailCanvas.height - height) / 2,
+                width,
+                height,
+              )
+              thumbnails.push(thumbnailCanvas.toDataURL('image/jpeg', 0.68))
+              image = null
+            }
+
+            return Array.from(
+              { length: MEMORY_MOSAIC_COLUMNS * MEMORY_MOSAIC_ROWS },
+              (_, index) => {
+                const row = Math.floor(index / MEMORY_MOSAIC_COLUMNS)
+                const column = index % MEMORY_MOSAIC_COLUMNS
+                const normalizedX = (column - (MEMORY_MOSAIC_COLUMNS - 1) / 2) / (MEMORY_MOSAIC_COLUMNS / 2)
+                const normalizedY = ((MEMORY_MOSAIC_ROWS - 1) / 2 - row) / (MEMORY_MOSAIC_ROWS / 2)
+                const heartY = normalizedY * 9 / 16
+                const heartEquation =
+                  (normalizedX * normalizedX + heartY * heartY - 1) ** 3 -
+                  normalizedX * normalizedX * heartY ** 3
+                const distance = Math.min(
+                  1,
+                  Math.hypot(normalizedX, normalizedY) / Math.SQRT2,
+                )
+                const pixel = (row * MEMORY_MOSAIC_COLUMNS + column) * 4
+                const red = targetPixels[pixel]
+                const green = targetPixels[pixel + 1]
+                const blue = targetPixels[pixel + 2]
+                return {
+                  index,
+                  photo: thumbnails[(index * 7 + row * 3) % thumbnails.length],
+                  delay: Math.round(
+                    (heartEquation <= 0 ? 0 : 1800) +
+                      distance * 2200 +
+                      (index * 37) % 280,
+                  ),
+                  scatterX: ((index * 47) % 401) - 200,
+                  scatterY: ((index * 31) % 501) - 250,
+                  rotateX: index % 2 ? 72 : -72,
+                  rotateY: index % 3 ? -64 : 64,
+                  rotateZ: index % 2 ? 16 : -16,
+                  tone: `rgba(${red}, ${green}, ${blue}, 0.72)`,
+                }
+              },
+            )
+          }
+
+          function preloadMemoryPhoto(index) {
+            const source = memoryPhotos.value[index]
+            if (!source) return
+            const image = new Image()
+            image.src = source
+          }
+
+          function clearMemoryTimer() {
+            if (memoryTimer !== undefined) {
+              window.clearTimeout(memoryTimer)
+              memoryTimer = undefined
+            }
+          }
+
+          function scheduleMemoryStep(delay) {
+            clearMemoryTimer()
+            memoryRemaining = delay
+            memoryTimerStartedAt = Date.now()
+            memoryTimer = window.setTimeout(() => {
+              memoryTimer = undefined
+              memoryRemaining = 0
+              advanceMemoryFilm()
+            }, delay)
+          }
+
+          function stopMemoryFilm() {
+            memoryRunId += 1
+            if (memoryAudioFadeFrame !== undefined) {
+              window.cancelAnimationFrame(memoryAudioFadeFrame)
+              memoryAudioFadeFrame = undefined
+            }
+            memoryAudio.value?.pause()
+            if (memoryAudio.value) {
+              memoryAudio.value.currentTime = 0
+            }
+            setMemoryAudioVolume(1)
+            memoryAudioFadeStartedAt = 0
+            clearMemoryTimer()
+            memoryTimerStartedAt = 0
+            memoryRemaining = 0
+            memoryPhotos.value = []
+            memoryPhotoIndex.value = -1
+            isMemoryIntro.value = false
+            isMemoryMosaic.value = false
+            isMemoryPaused.value = false
+            memoryLoading.value = false
+            memoryMosaicLoading.value = false
+            memoryMosaicTiles.value = []
+            memoryAudioMessage.value = ''
+            memoryAudioNeedsGesture.value = false
+            isMemoryAudioFading.value = false
+            isMemoryFilmActive.value = false
+          }
+
+          function setMemoryAudioVolume(volume) {
+            if (memoryAudioGain) {
+              memoryAudioGain.gain.value = volume
+            } else if (memoryAudio.value) {
+              memoryAudio.value.volume = volume
+            }
+          }
+
+          function prepareMemoryAudioContext(runId) {
+            const audio = memoryAudio.value
+            const AudioContextConstructor = window.AudioContext || window.webkitAudioContext
+            if (!audio || !AudioContextConstructor) return
+            try {
+              if (!memoryAudioContext) {
+                memoryAudioContext = new AudioContextConstructor()
+                memoryAudioGain = memoryAudioContext.createGain()
+                memoryAudioSourceNode = memoryAudioContext.createMediaElementSource(audio)
+                memoryAudioSourceNode.connect(memoryAudioGain)
+                memoryAudioGain.connect(memoryAudioContext.destination)
+                memoryAudioGain.gain.value = 1
+              }
+              if (memoryAudioContext.state === 'suspended') {
+                const resumeRequest = memoryAudioContext.resume()
+                if (resumeRequest && typeof resumeRequest.catch === 'function') {
+                  void resumeRequest.catch((error) => handleMemoryAudioFailure(error, runId))
+                }
+              }
+            } catch (error) {
+              handleMemoryAudioFailure(error, runId)
+            }
+          }
+
+          function scheduleMemoryAudioFadeFrame() {
+            if (memoryAudioFadeFrame === undefined) {
+              memoryAudioFadeFrame = window.requestAnimationFrame(updateMemoryAudioFade)
+            }
+          }
+
+          function updateMemoryAudioFade() {
+            memoryAudioFadeFrame = undefined
+            const audio = memoryAudio.value
+            if (!isMemoryAudioFading.value || !audio || audio.paused) return
+            const duration = MEMORY_AUDIO_FADE_DURATION / 1000
+            const progress = Math.min(1, Math.max(0, (audio.currentTime - memoryAudioFadeStartedAt) / duration))
+            setMemoryAudioVolume(1 - progress)
+            if (progress < 1) scheduleMemoryAudioFadeFrame()
+          }
+
+          function startMemoryAudioFade() {
+            const audio = memoryAudio.value
+            isMemoryAudioFading.value = true
+            if (!audio) return
+            setMemoryAudioVolume(1)
+            memoryAudioFadeStartedAt = audio.currentTime
+            scheduleMemoryAudioFadeFrame()
+          }
+
+          function handleMemoryAudioFailure(error, runId) {
+            if (runId !== memoryRunId) return
+            if (error?.name === 'NotAllowedError') {
+              memoryAudioNeedsGesture.value = true
+              memoryAudioMessage.value = 'Tap Play music to start the soundtrack.'
+              return
+            }
+            console.error('Unable to play the memory soundtrack.', error)
+            memoryAudioNeedsGesture.value = false
+            memoryAudioMessage.value = 'The soundtrack could not be played.'
+          }
+
+          function playMemoryAudio(runId, restart = false) {
+            if (runId !== memoryRunId) return
+            const audio = memoryAudio.value
+            if (!audio) {
+              memoryAudioMessage.value = 'The soundtrack is unavailable.'
+              return
+            }
+            if (restart) audio.currentTime = 0
+            prepareMemoryAudioContext(runId)
+            try {
+              const playRequest = audio.play()
+              if (playRequest && typeof playRequest.then === 'function') {
+                void playRequest.then(() => {
+                  if (runId !== memoryRunId) {
+                    audio.pause()
+                    return
+                  }
+                  memoryAudioNeedsGesture.value = false
+                  memoryAudioMessage.value = ''
+                  if (isMemoryAudioFading.value) scheduleMemoryAudioFadeFrame()
+                }).catch((error) => handleMemoryAudioFailure(error, runId))
+              }
+            } catch (error) {
+              handleMemoryAudioFailure(error, runId)
+            }
+          }
+
+          function retryMemoryAudio() {
+            playMemoryAudio(memoryRunId)
+          }
+
+          function finishMemoryFilm() {
+            stopMemoryFilm()
+          }
+
+          function advanceMemoryFilm() {
+            if (!isMemoryFilmActive.value || isMemoryPaused.value) return
+            if (isMemoryMosaic.value) {
+              if (isMemoryAudioFading.value) {
+                finishMemoryFilm()
+              } else {
+                startMemoryAudioFade()
+                scheduleMemoryStep(MEMORY_AUDIO_FADE_DURATION)
+              }
+              return
+            }
+            if (isMemoryIntro.value) {
+              isMemoryIntro.value = false
+              memoryPhotoIndex.value = 0
+              preloadMemoryPhoto(1)
+            } else if (memoryPhotoIndex.value + 1 < memoryPhotos.value.length) {
+              memoryPhotoIndex.value += 1
+              preloadMemoryPhoto(memoryPhotoIndex.value + 1)
+            } else {
+              void startMemoryMosaic()
+              return
+            }
+            scheduleMemoryStep(MEMORY_FRAME_DURATION)
+          }
+
+          async function startMemoryMosaic() {
+            const runId = memoryRunId
+            const photos = memoryPhotos.value.slice()
+            isMemoryMosaic.value = true
+            memoryMosaicLoading.value = true
+            try {
+              const tiles = await createMemoryMosaicTiles(photos, featuredMemoryPhoto.value)
+              if (runId !== memoryRunId) return
+              memoryMosaicTiles.value = tiles
+              memoryMosaicLoading.value = false
+              scheduleMemoryStep(MEMORY_MOSAIC_DURATION - MEMORY_AUDIO_FADE_DURATION)
+            } catch (error) {
+              if (runId !== memoryRunId) return
+              console.error('Unable to build the portrait memory mosaic.', error)
+              finishMemoryFilm()
+              message.value = 'Our memory mosaic could not be completed. Your note is ready below.'
+            }
+          }
+
+          async function startMemoryFilm() {
+            stopMemoryFilm()
+            const runId = memoryRunId
+            isMemoryFilmActive.value = true
+            isMemoryIntro.value = true
+            isMemoryMosaic.value = false
+            memoryLoading.value = true
+            playMemoryAudio(runId, true)
+            await nextTick()
+            if (runId !== memoryRunId) return
+            memoryFilm.value?.focus()
+            try {
+              const photos = await loadAlbumImages()
+              if (runId !== memoryRunId) return
+              memoryPhotos.value = shuffleMemoryPhotos(photos)
+              memoryLoading.value = false
+              preloadMemoryPhoto(0)
+              scheduleMemoryStep(MEMORY_INTRO_DURATION)
+            } catch (error) {
+              if (runId !== memoryRunId) return
+              console.error('Unable to load memory slideshow photos.', error)
+              finishMemoryFilm()
+              message.value = 'Our memory slideshow could not be loaded. Your note is ready below.'
+            }
+          }
+
+          function toggleMemoryPlayback() {
+            if (!isMemoryFilmActive.value || memoryLoading.value || memoryMosaicLoading.value) return
+            if (isMemoryPaused.value) {
+              isMemoryPaused.value = false
+              playMemoryAudio(memoryRunId)
+              if (memoryRemaining > 0) scheduleMemoryStep(memoryRemaining)
+              else advanceMemoryFilm()
+              return
+            }
+            isMemoryPaused.value = true
+            memoryAudio.value?.pause()
+            if (memoryTimer !== undefined) {
+              memoryRemaining = Math.max(
+                0,
+                memoryRemaining - (Date.now() - memoryTimerStartedAt),
+              )
+              clearMemoryTimer()
+            }
+          }
+
+          async function loadCardBackground() {
+            if (isNewYear.value) {
+              document.documentElement.style.setProperty(
+                '--app-card-background-image',
+                'url("./Background_Pic.jpg")',
+              )
+              return
+            }
+            const photos = await loadAlbumImages()
+            const image = photos[Math.floor(Math.random() * photos.length)]
+            document.documentElement.style.setProperty(
+              '--app-card-background-image',
+              `url("${image}")`,
+            )
+          }
+
+          onMounted(async () => {
+            scratches.value = readStorage(SCRATCHED_KEY, [])
+            favorites.value = readStorage(FAVORITES_KEY, [])
+            try {
+              const response = await fetch('./quotes.json')
+              if (!response.ok) throw new Error(`Quote data request failed with status ${response.status}.`)
+              const entries = await response.json()
+              if (!Array.isArray(entries)) throw new Error('Quote data must be a JSON array.')
+              quote.value = entries.find((entry) => entry.date === dateKey)
+              if (!quote.value) throw new Error(`Quote data is missing the entry for ${dateKey}.`)
+              if (isSpecialDay.value && scratches.value.includes(dateKey)) {
+                const nextScratches = scratches.value.filter((date) => date !== dateKey)
+                if (saveStorage(SCRATCHED_KEY, nextScratches)) scratches.value = nextScratches
+              }
+              isFavorite.value = hasFavorite.value
+              isRevealed.value = !isSpecialDay.value && scratches.value.includes(dateKey)
+              await nextTick()
+              drawFoil()
+              resizeObserver = new ResizeObserver(drawFoil)
+              if (canvas.value) resizeObserver.observe(canvas.value)
+            } catch (error) {
+              console.error('Unable to load quote data.', error)
+              message.value = 'This little note could not be loaded. Please refresh to try again.'
+            }
+            try {
+              await loadCardBackground()
+            } catch (error) {
+              console.error('Unable to load a card background photo.', error)
+              message.value = 'A card background photo could not be loaded; your note is still available.'
+            }
+          })
+
+          onBeforeUnmount(() => {
+            resizeObserver?.disconnect()
+            window.clearTimeout(sparkleTimer)
+            finishMemoryFilm()
+          })
+
+          return {
+            activeTab,
+            canvas,
+            dayOfYear,
+            favorites,
+            formatFavoriteDate,
+            formattedDate,
+            isClearing,
+            isFavorite,
+            isBlue,
+            isGreen,
+            isGolden,
+            isNewYear,
+            isMemoryReplayAvailable,
+            isSpecialDay,
+            isRose,
+            isViolet,
+            isRevealed,
+            isMemoryFilmActive,
+            isMemoryIntro,
+            isMemoryMosaic,
+            isMemoryPaused,
+            memoryFilm,
+            memoryAudio,
+            memoryAudioMessage,
+            memoryAudioNeedsGesture,
+            memoryAudioSource: MEMORY_AUDIO_SOURCE,
+            memoryLoading,
+            memoryMosaicLoading,
+            memoryMosaicTiles,
+            memoryPhotoIndex,
+            memoryPhotos,
+            memoryPhotoStyle,
+            memoryMosaicStyle,
+            memoryMotionClass,
+            nextMemoryPhoto,
+            previousMemoryPhoto,
+            currentMemoryPhoto,
+            featuredMemoryPhoto,
+            message,
+            quote,
+            removeFavorite,
+            retryMemoryAudio,
+            startMemoryFilm,
+            undoReveal,
+            finishMemoryFilm,
+            scratchEnd,
+            scratchMove,
+            scratchStart,
+            showRevealSparkles,
+            toggleMemoryPlayback,
+            toggleFavorite,
+          }
+        },
+      }).use(vuetify).mount('#app')
+    </script>
+  </body>
+</html>
