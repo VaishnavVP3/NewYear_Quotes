@@ -209,16 +209,6 @@
         font-size: 10px;
       }
 
-      .undo-button.v-btn {
-        align-self: center;
-        margin: -10px 0 0;
-        color: #ad938a;
-        font-size: 11px;
-        text-transform: none;
-      }
-
-      .undo-button.v-btn:hover { color: #7a2e3a; }
-
       .card-stage {
         position: relative;
         width: 100%;
@@ -1970,15 +1960,6 @@
                 <div v-else class="card-stage card-loading" aria-label="Loading your note">
                   <v-progress-circular indeterminate color="primary" />
                 </div>
-                <v-btn
-                  v-if="quote && isRevealed"
-                  class="undo-button"
-                  prepend-icon="mdi-undo"
-                  variant="text"
-                  @click="undoReveal"
-                >
-                  Undo reveal
-                </v-btn>
               </template>
 
               <section v-else class="favorites-view">
@@ -2423,22 +2404,6 @@
               saveStorage(SCRATCHED_KEY, scratches.value)
             }
             if (isNewYear.value) startMemoryFilm()
-          }
-
-          async function undoReveal() {
-            if (!isRevealed.value) return
-            const nextScratches = scratches.value.filter((date) => date !== dateKey)
-            if (!saveStorage(SCRATCHED_KEY, nextScratches)) return
-            finishMemoryFilm()
-            scratches.value = nextScratches
-            isClearing.value = false
-            isRevealed.value = false
-            showRevealSparkles.value = false
-            window.clearTimeout(sparkleTimer)
-            drawing = false
-            previousPoint = null
-            await nextTick()
-            drawFoil()
           }
 
           async function showToday() {
@@ -3031,7 +2996,6 @@
             retryMemoryAudio,
             startMemoryFilm,
             showToday,
-            undoReveal,
             finishMemoryFilm,
             scratchEnd,
             scratchMove,
