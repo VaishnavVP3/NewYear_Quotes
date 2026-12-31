@@ -1876,7 +1876,7 @@
               </Transition>
 
               <template v-if="activeTab === 'today'">
-                <div v-if="quote" class="day-row">
+                <div v-if="quote && !isMemoryFilmActive" class="day-row">
                   <v-chip v-if="isGolden" class="day-pill golden-pill" size="small" variant="outlined">✦ Golden Day</v-chip>
                   <v-chip v-else-if="isRose" class="day-pill rose-pill" size="small" variant="outlined">🌹 Valentine's Day</v-chip>
                   <v-chip v-else-if="isBlue" class="day-pill blue-pill" size="small" variant="outlined">✦ Your Birthday</v-chip>
@@ -1887,7 +1887,7 @@
                   <span v-if="isRevealed" class="opened-label">A note, just for you</span>
                 </div>
 
-                <div v-if="quote" class="card-stage">
+                <div v-if="quote && !isMemoryFilmActive" class="card-stage">
                   <v-card
                     class="quote-card"
                     :class="{
