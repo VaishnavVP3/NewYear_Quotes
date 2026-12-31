@@ -230,6 +230,11 @@
         filter: drop-shadow(0 16px 27px rgba(109, 67, 55, 0.13));
       }
 
+      .card-stage.new-year-stage {
+        min-height: 370px;
+        flex: 0 0 auto;
+      }
+
       .quote-card.v-card {
         position: absolute;
         inset: 0;
@@ -298,6 +303,25 @@
       .new-year-card .quote-inner blockquote { color: #603c52; }
       .new-year-card .quote-footer { color: #805c68; }
       .new-year-card .quote-heart { color: #b94e70; }
+
+      .new-year-card .quote-inner.v-card-text {
+        padding: 26px 26px 40px;
+      }
+
+      .new-year-card .quote-sparkle {
+        margin-bottom: 10px;
+      }
+
+      .new-year-card .quote-title {
+        margin-bottom: 8px;
+        font-size: 22px;
+      }
+
+      .new-year-card .quote-inner blockquote {
+        margin: 13px 0;
+        font-size: clamp(18px, 5.8vw, 22px);
+        line-height: 1.32;
+      }
 
       .quote-inner.v-card-text {
         position: relative;
@@ -1898,7 +1922,11 @@
                   <span v-if="isRevealed" class="opened-label">A note, just for you</span>
                 </div>
 
-                <div v-if="quote && !isMemoryFilmActive" class="card-stage">
+                <div
+                  v-if="quote && !isMemoryFilmActive"
+                  class="card-stage"
+                  :class="{ 'new-year-stage': isNewYear }"
+                >
                   <v-card
                     class="quote-card"
                     :class="{
