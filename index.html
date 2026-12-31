@@ -56,6 +56,17 @@
         min-height: 100dvh;
       }
 
+      .new-year-wait-page {
+        display: grid;
+        min-height: 100vh;
+        min-height: 100dvh;
+        place-items: center;
+        padding: 24px;
+        background: #fff;
+        color: #242424;
+        text-align: center;
+      }
+
       .app-shell {
         position: relative;
         display: flex;
@@ -1677,7 +1688,7 @@
   <body>
     <div id="app"></div>
     <template id="app-template">
-      <v-app>
+      <v-app v-if="!isWaitingForNewYear">
         <audio ref="memoryAudio" :src="memoryAudioSource" preload="metadata" hidden></audio>
         <v-main>
           <main class="app-shell">
@@ -2023,6 +2034,9 @@
           </main>
         </v-main>
       </v-app>
+      <main v-else class="new-year-wait-page">
+        <p>Please wait until January 1, 2027.</p>
+      </main>
     </template>
 
     <script type="module">
@@ -2054,7 +2068,6 @@
         MEMORY_MOSAIC_TARGET_REVEAL_DURATION +
         MEMORY_MOSAIC_HOLD_DURATION
       const MEMORY_AUDIO_FADE_DURATION = 2500
-      const MEMORY_REPLAY_TEST_DATE = '2026-12-30'
       const MEMORY_REPLAY_START_DATE = '2027-01-02'
       const MEMORY_REPLAY_END_DATE = '2027-12-31'
       const MEMORY_MOSAIC_COLUMNS = 14
@@ -2154,6 +2167,13 @@
           }
 
           const todayKey = todayInKolkata()
+          const isWaitingForNewYear = ref(todayKey >= '2026-12-30' && todayKey < '2027-01-01')
+          const newYearWaitTimer = isWaitingForNewYear.value
+            ? window.setTimeout(
+                () => window.location.reload(),
+                Math.max(0, Date.parse('2027-01-01T00:00:00+05:30') - Date.now()),
+              )
+            : undefined
           const selectedDate = new URLSearchParams(window.location.search).get('date')
           const dateKey = validDate(selectedDate) ? selectedDate : todayKey
           const formattedDate = computed(() =>
@@ -2174,15 +2194,9 @@
           const isBlue = computed(() => quote.value?.type === 'blue')
           const isGreen = computed(() => quote.value?.type === 'green')
           const isViolet = computed(() => quote.value?.type === 'violet')
-          const isNewYear = computed(() =>
-            dateKey === '2027-01-01' ||
-            dateKey === '2026-12-30' ||
-            dateKey === '2026-12-31',
-          )
+          const isNewYear = computed(() => dateKey === '2027-01-01')
           const isMemoryReplayAvailable = computed(
             () =>
-              dateKey === MEMORY_REPLAY_TEST_DATE ||
-              dateKey === '2026-12-31' ||
               (dateKey >= MEMORY_REPLAY_START_DATE && dateKey <= MEMORY_REPLAY_END_DATE),
           )
           const isSpecialDay = computed(
@@ -2912,6 +2926,7 @@
           }
 
           onMounted(async () => {
+            if (isWaitingForNewYear.value) return
             scratches.value = readStorage(SCRATCHED_KEY, [])
             favorites.value = readStorage(FAVORITES_KEY, [])
             try {
@@ -2919,9 +2934,8 @@
               if (!response.ok) throw new Error(`Quote data request failed with status ${response.status}.`)
               const entries = await response.json()
               if (!Array.isArray(entries)) throw new Error('Quote data must be a JSON array.')
-              const quoteDateKey = dateKey === '2026-12-31' ? '2026-12-30' : dateKey
-              quote.value = entries.find((entry) => entry.date === quoteDateKey)
-              if (!quote.value) throw new Error(`Quote data is missing the entry for ${quoteDateKey}.`)
+              quote.value = entries.find((entry) => entry.date === dateKey)
+              if (!quote.value) throw new Error(`Quote data is missing the entry for ${dateKey}.`)
               if (isSpecialDay.value && scratches.value.includes(dateKey)) {
                 const nextScratches = scratches.value.filter((date) => date !== dateKey)
                 if (saveStorage(SCRATCHED_KEY, nextScratches)) scratches.value = nextScratches
@@ -2947,6 +2961,7 @@
           onBeforeUnmount(() => {
             resizeObserver?.disconnect()
             window.clearTimeout(sparkleTimer)
+            window.clearTimeout(newYearWaitTimer)
             finishMemoryFilm()
           })
 
@@ -2957,6 +2972,7 @@
             favorites,
             formatFavoriteDate,
             formattedDate,
+            isWaitingForNewYear,
             isClearing,
             isFavorite,
             isBlue,
